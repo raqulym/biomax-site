@@ -1,0 +1,8 @@
+{
+  "name": "biomax-ai",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "BioMax AI — 7–8 сынып биологиясына арналған қазақ тіліндегі ЖИ платформасы",
+  "engines": { "node": ">=18" }
+}
