@@ -597,7 +597,8 @@ body.has-badge .cin{padding-bottom:calc(10px + var(--bb))}
 body.has-badge .fab{bottom:calc(14px + var(--bb) + env(safe-area-inset-bottom,0px))}
 @media(max-width:767px){body.has-badge .cin{padding-bottom:calc(10px + var(--bb) + env(safe-area-inset-bottom,0px))}}
 </style>
-<style id="ds">.qaflag{display:block;margin:6px 0 0 auto;border:0;background:none;color:var(--mute,#71817B);font:inherit;font-size:12px;cursor:pointer;padding:2px 4px;border-radius:6px}.qaflag:hover{color:var(--ink,#142923);background:rgba(0,0,0,.05)}.qaflag:disabled{cursor:default}
+<style id="ds">.m3side{display:flex;flex-direction:column;gap:12px;min-width:0}.m3parts{display:flex;flex-wrap:wrap;gap:6px;align-content:flex-start}.m3ph{width:100%;font:700 12px/1.2 Inter,sans-serif;color:var(--mute,#71817B);text-transform:uppercase;letter-spacing:.04em}.m3parts button{border:1px solid var(--line,#dfe8e4);background:var(--card,#fff);border-radius:999px;padding:6px 12px;font:600 13px/1.2 Inter,sans-serif;color:var(--ink,#142923);cursor:pointer}.m3parts button:hover{border-color:var(--em2,#08765A)}.m3parts button[aria-pressed=true]{background:var(--em,#064E3B);color:#fff;border-color:var(--em,#064E3B)}
+.qaflag{display:block;margin:6px 0 0 auto;border:0;background:none;color:var(--mute,#71817B);font:inherit;font-size:12px;cursor:pointer;padding:2px 4px;border-radius:6px}.qaflag:hover{color:var(--ink,#142923);background:rgba(0,0,0,.05)}.qaflag:disabled{cursor:default}
 .msg .bd{white-space:pre-line}
 .msg.book .bd{border-left:3px solid var(--em2,#08765A);padding-left:10px}
 /* =====================================================================
@@ -1741,8 +1742,10 @@ const W={
   $('wsBody').innerHTML=videoHTML()+'<h3 class="sub3">BioBot-тың 60 секундтық слайд-сабағы</h3><div id="reelBox"></div>';bindVideo();
   if(t.reels&&!S.gen[S.topic+'|reels'])playReel(t.reels);else reelsAI(false)},
  model3d(){setHead('🧊 3D Модель','Модельді тышқанмен не саусақпен айналдыр, үлкейт; бөлігін бас — анықтамасы шығады',[]);
-  $('wsBody').innerHTML='<div class="m3"><div class="m3ctl"><label class="sel"><span>Модель</span><select id="m3sel">'+M3_LIST.map(([k,n])=>`<option value="${k}">${n}</option>`).join('')+'</select></label><button type="button" id="m3rot" aria-pressed="true">⟳ 360° айналу</button><button type="button" id="m3reset">Бастапқы көрініс</button></div><div class="m3grid"><div class="m3view" id="m3view"><div class="empty">3D модель жүктелуде…</div></div><div class="part" id="m3info"><h3>Бөлікті таңда</h3><p class="note">Модельдегі кез келген бөлікті бас — анықтамасы осында шығады.</p></div></div></div>';
-  const go=key=>{window.loadBM3D().then(M=>{if(S.tool!=='model3d')return;M.mount($('m3view'),key,(name,text)=>{hush();$('m3info').innerHTML='<h3></h3><p></p>';$('m3info').querySelector('h3').textContent=name;$('m3info').querySelector('p').textContent=text;mark('scheme',5)})}).catch(()=>{if($('m3view'))$('m3view').innerHTML='<div class="empty">3D кітапханасы жүктелмеді. Интернет байланысын тексеріп, бетті қайта ашыңыз.</div>'})};
+  $('wsBody').innerHTML='<div class="m3"><div class="m3ctl"><label class="sel"><span>Модель</span><select id="m3sel">'+m3Options()+'</select></label><button type="button" id="m3rot" aria-pressed="true">⟳ 360° айналу</button><button type="button" id="m3reset">Бастапқы көрініс</button></div><div class="m3grid"><div class="m3view" id="m3view"><div class="empty">3D модель жүктелуде…</div></div><div class="m3side"><div class="part" id="m3info"><h3>Бөлікті таңда</h3><p class="note">Модельдегі кез келген бөлікті бас — анықтамасы осында шығады.</p></div><div class="m3parts" id="m3parts" aria-label="Модель бөліктері"></div></div></div></div>';
+  /* бөліктер тізімі: модельді айналдырмай-ақ кез келген бөлікті (ядро, митохондрия…) таңдауға болады */
+  const partsUI=M=>{const box=$('m3parts');if(!box)return;const L=M.parts();box.innerHTML='<div class="m3ph">Бөліктер ('+L.length+')</div>'+L.map((p,i)=>'<button type="button" data-i="'+i+'">'+esc(p.name)+'</button>').join('');box.onclick=e=>{const b=e.target.closest('button');if(!b)return;M.select(L[+b.dataset.i].name)}};
+  const go=key=>{window.loadBM3D().then(M=>{if(S.tool!=='model3d')return;return Promise.resolve(M.mount($('m3view'),key,(name,text)=>{hush();$('m3info').innerHTML='<h3></h3><p></p>';$('m3info').querySelector('h3').textContent=name;$('m3info').querySelector('p').textContent=text;mark('scheme',5);document.querySelectorAll('#m3parts button').forEach(b=>b.setAttribute('aria-pressed',b.textContent===name))})).then(()=>{if(S.tool==='model3d')partsUI(M)})}).catch(()=>{if($('m3view'))$('m3view').innerHTML='<div class="empty">3D кітапханасы жүктелмеді. Интернет байланысын тексеріп, бетті қайта ашыңыз.</div>'})};
   const k=model3dFor(tp());$('m3sel').value=k;go(k);
   $('m3sel').onchange=()=>{hush();$('m3info').innerHTML='<h3>Бөлікті таңда</h3><p class="note">Модельдегі кез келген бөлікті бас — анықтамасы осында шығады.</p>';go($('m3sel').value)};
   $('m3rot').onclick=()=>{const on=$('m3rot').getAttribute('aria-pressed')!=='true';$('m3rot').setAttribute('aria-pressed',on);window.BM3D&&window.BM3D.setRotate(on)};
@@ -1835,9 +1838,19 @@ async function genAll(){
 }
 
 /* ---------- Navigation ---------- */
-const M3_LIST=[['animal','Жануар жасушасы'],['plantcell','Өсімдік жасушасы'],['bacteria','Бактерия (прокариот)'],['blood','Қан жасушалары'],['heart','Жүрек'],['lungs','Тыныс алу мүшелері'],['plant','Гүлді өсімдік']];
-function model3dFor(t){const s=' '+(t.name||'')+' '+(t.brief||'');
- if(/бактерия|прокариот|микроб|вирус/i.test(t.name||''))return 'bacteria';
+const M3_LIST=[['animal','Жануар жасушасы','Жасуша және молекула'],['plantcell','Өсімдік жасушасы','Жасуша және молекула'],['neuron','Нейрон (жүйке жасушасы)','Жасуша және молекула'],['blood','Қан жасушалары','Жасуша және молекула'],['muscle','Қаңқа бұлшықеті','Жасуша және молекула'],['dna','ДНҚ және хромосома','Жасуша және молекула'],
+ ['bacteria','Бактерия (прокариот)','Микроағзалар және саңырауқұлақ'],['virus','Вирус және бактериофаг','Микроағзалар және саңырауқұлақ'],['mushroom','Саңырауқұлақ','Микроағзалар және саңырауқұлақ'],
+ ['plant','Гүлді өсімдік','Өсімдіктер'],['leaf','Жапырақтың ішкі құрылысы','Өсімдіктер'],['stem','Ағаш сабағының кесіндісі','Өсімдіктер'],['root','Тамыр аймақтары мен ішкі құрылысы','Өсімдіктер'],['flower','Гүлдің құрылысы','Өсімдіктер'],
+ ['brain','Ми','Адам ағзасы'],['eye','Көз','Адам ағзасы'],['ear','Құлақ','Адам ағзасы'],['heart','Жүрек','Адам ағзасы'],['lungs','Тыныс алу мүшелері','Адам ағзасы'],['digestive','Асқорыту жүйесі','Адам ағзасы'],['tooth','Тіс','Адам ағзасы'],['kidney','Зәр шығару жүйесі (бүйрек)','Адам ағзасы'],['skin','Тері','Адам ағзасы'],['bone','Ұзын сүйектің құрылысы','Адам ағзасы'],['joint','Буынның құрылысы','Адам ағзасы']];
+const m3Options=()=>{let o='',g='';M3_LIST.forEach(([k,n,gr])=>{if(gr!==g){if(g)o+='</optgroup>';g=gr;o+='<optgroup label="'+esc(gr)+'">'}o+=`<option value="${k}">${esc(n)}</option>`});return o+'</optgroup>'};
+function model3dFor(t){const n=' '+(t.name||'')+' ',s=n+(t.brief||'');
+ const R=[[/саңырауқұлақ/i,'mushroom'],[/вирус|жұқпалы/i,'virus'],[/бактерия|прокариот|микроб/i,'bacteria'],[/нейрон|рефлекс/i,'neuron'],
+  [/ДНҚ|хромосом|гендер|тұқымқуалау|тұқым қуалайтын|митоз|мейоз/i,'dna'],[/көру/i,'eye'],[/есту/i,'ear'],[/\sтері|рецептор/i,'skin'],[/тіс/i,'tooth'],
+  [/асқорыт|асқазан|дәрумен/i,'digestive'],[/бүйрек|зәр|шығару жүйе|бөліп шығарудың/i,'kidney'],[/буын|байланысу типт/i,'joint'],[/бұлшық ет|гиподинамия/i,'muscle'],
+  [/сүйек|қаңқа|тірек-қимыл|тік жүру|қозғалу мүшелері/i,'bone'],[/[\s.]ми[\s.]|ми сыңар|жұлын|жүйке|ұйқы|есте сақта|мінез|ырғақ|ақыл-ой|күн тәртібі/i,'brain'],
+  [/ағаш сабағ|тасымалдаушы ұлпа/i,'stem'],[/тамыр аймақ|тамырдың/i,'root'],[/жапырақ|фотосинтез|өсімдіктердегі тыныс|өсімдік бөлінді/i,'leaf'],[/гүл|тозаң|ұрықтан|тұқымды өсімдік|даражарнақ/i,'flower']];
+ for(const [re,k] of R)if(re.test(n))return k;
+ if(/тыныс|өкпе|газ алмасу|альвеол|бронх/i.test(n))return 'lungs';
  if(/жүрек|қан айналым|қан тамыр|қолқа|артерия/i.test(s))return 'heart';
  if(/[\s(«]қан(?![а-яәғқңөұүһі]*тамыр)|иммун|лейкоцит|лимфоцит|эритроцит/i.test(s))return 'blood';
  if(/тыныс|өкпе|газ алмасу|альвеол|бронх/i.test(t.name||''))return 'lungs';
