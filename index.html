@@ -6,12 +6,14 @@
 <meta http-equiv="Content-Language" content="kk">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>BioMax AI — 7–8 сынып биологиясы</title>
-<meta name="description" content="BioMax AI — 7–8 сынып биологиясын қазақ тілінде ЖИ-тьютор Зерекпен, ойындармен, виртуалды микроскоп пен 3D модельдермен оқуға арналған платформа.">
+<meta name="description" content="BioMax AI — 7–8 сынып биологиясын қазақ тілінде ЖИ-тьютор BioBot-пен, ойындармен, виртуалды микроскоп пен 3D модельдермен оқуға арналған платформа.">
+<link rel="preload" href="assets/fonts/inter-cyrillic-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/fonts/onest-cyrillic-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
 <script>window.BM3D_READY=new Promise(function(r,j){window.__bm3dResolve=r;setTimeout(function(){j(new Error('3d timeout'))},20000)});window.BM3D_READY.catch(function(){});</script>
 <script src="assets/shim.js"></script>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Montserrat:wght@700;800;900&display=swap" rel="stylesheet">
+
+
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#F3F7F5,#0f1513);--card:light-dark(#FFFFFF,#18201c);--ink:light-dark(#10231a,#e6efea);--mute:light-dark(#5b6b63,#9cb0a6);--em:light-dark(#0F5132,#4cc38a);--emi:light-dark(#fff,#0b1a12);--teal:light-dark(#0D9488,#2dd4bf);--amb:#F59E0B;--line:light-dark(rgba(226,232,240,.8),#27322d);--mint:light-dark(#E3F3EA,#173326);--sky:light-dark(#DDF3F1,#123331);--rose:light-dark(#FCE7EC,#3f2128);--sand:light-dark(#FEF3C7,#3b3118);--lilac:light-dark(#ECEEFB,#262a45);--peach:light-dark(#FFEDD5,#3e2b18);--bad:light-dark(#c2410c,#ff9a6a);--sh:0 1px 2px rgba(15,40,30,.05),0 6px 20px rgba(15,40,30,.05)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
@@ -51,7 +53,7 @@ input{font:inherit;font-size:16px;color:var(--ink)}
 .lesson .zi b{font-size:24px}.lesson .ava{width:150px}.lesson .zt{grid-template-columns:150px minmax(0,1fr)}
 .lesson svg .lb text{font-size:15px}
 @media(max-width:1000px){.lesson .split{grid-template-columns:minmax(0,1fr)}.lesson .panel{position:static;height:640px}}
-@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+@media (prefers-reduced-motion:reduce){*:not(#hero):not(#hero *):not(.ava):not(.typing span),*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body lang="kk" translate="no" class="notranslate">
@@ -82,9 +84,9 @@ input{font:inherit;font-size:16px;color:var(--ink)}
   <div class="seg" role="group" aria-label="Сынып"><button id="gr7" aria-pressed="true">7-сынып</button><button id="gr8" aria-pressed="false">8-сынып</button></div>
   <button type="button" id="teachT" class="teachT" aria-expanded="false" aria-controls="sform">🛠 Мұғалім құралдары</button>
   <form class="search" id="sform"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input id="sq" placeholder="Жаңа тақырып (мысалы: Фотосинтез) немесе сұрақ" aria-label="Тақырып немесе сұрақ"><button class="pri">Жасау →</button></form>
-  <button type="button" id="jBtn" class="jBtn" title="Live журнал">📊<span> Live журнал</span></button>
+  <button type="button" id="jBtn" class="jBtn" title="Live журнал" aria-label="Live журнал"><svg class="hi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><span> Live журнал</span></button>
  </div>
- <div class="rt"><span class="sndslot" id="sndSlot" hidden aria-hidden="true"></span><a class="wab" id="waBtn" href="https://wa.me/77071940194" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2c-1.5 0-3-.4-4.3-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.2-.4.2-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5c-.2 0-.4.1-.6.3-.2.2-.8.8-.8 1.9s.8 2.2.9 2.4c.1.2 1.6 2.5 4 3.5 1.5.6 2.1.7 2.8.6.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.1-1.2l-.5-.2z"/></svg><span>Мұғалімге жазу</span></a><button type="button" id="lesson" aria-pressed="false">📺 Сабақ режимі</button><div class="lvl" aria-label="Жетістік"><span class="medals" id="medals" hidden></span><span class="badge" id="lvlN">1</span><div><b id="lvlT">1-деңгей · Зертханашы</b><small id="hxp">0 XP · 1 күн серия</small><div class="xb"><i id="xpb"></i></div></div></div></div>
+ <div class="rt"><span class="sndslot" id="sndSlot" hidden aria-hidden="true"></span><button type="button" id="fbBtn" class="fbBtn" title="Кері байланыс" aria-label="Кері байланыс"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.8 7L4 20l1.1-4.4A8 8 0 1 1 21 12z"/><path d="M12 15.5s-3.2-1.9-3.2-4a1.8 1.8 0 0 1 3.2-1.1 1.8 1.8 0 0 1 3.2 1.1c0 2.1-3.2 4-3.2 4z"/></svg><span>Кері байланыс</span></button><a class="wab" id="waBtn" href="https://wa.me/77071940194" target="_blank" rel="noopener" title="Мұғалімге WhatsApp арқылы жазу" aria-label="Мұғалімге WhatsApp арқылы жазу"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2c-1.5 0-3-.4-4.3-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.2-.4.2-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5c-.2 0-.4.1-.6.3-.2.2-.8.8-.8 1.9s.8 2.2.9 2.4c.1.2 1.6 2.5 4 3.5 1.5.6 2.1.7 2.8.6.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.1-1.2l-.5-.2z"/></svg><span>Мұғалімге жазу</span></a><button type="button" id="lesson" aria-pressed="false">📺 Сабақ режимі</button><div class="lvl" aria-label="Жетістік"><span class="medals" id="medals" hidden></span><span class="badge" id="lvlN">1</span><div><b id="lvlT">1-деңгей · Зертханашы</b><small id="hxp">0 XP · 1 күн серия</small><div class="xb"><i id="xpb"></i></div></div></div></div>
 </div></header>
 
 <style>
@@ -130,8 +132,8 @@ input{font:inherit;font-size:16px;color:var(--ink)}
   <button class="tool" data-t="mnemo"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></svg></span><b>Мнемоника</b><small>Қазақы тақпақпен есте сақта</small></button>
   <button class="tool" data-t="case"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 3h6M10 3v6l-5 9a2 2 0 0 0 1.8 3h10.4a2 2 0 0 0 1.8-3l-5-9V3"/><path d="M7.5 15h9"/></svg></span><b>Био-Кейс (Зертхана)</b><small>Талдау бланкісі</small></button>
   <button class="tool" data-t="games"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M7 8h10a5 5 0 0 1 4.8 6.4l-.6 2.1a2.5 2.5 0 0 1-4.3.9L15 15H9l-1.9 2.4a2.5 2.5 0 0 1-4.3-.9l-.6-2.1A5 5 0 0 1 7 8z"/><path d="M8 10.5v3M6.5 12h3M15.5 11h.01M17.5 13h.01" stroke-width="2"/></svg></span><b>Био-Ойындар</b><small>Жұп · Блиц · Артығы</small></button>
-  <button class="tool" data-t="model3d"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 2.5l8.5 4.8v9.4L12 21.5l-8.5-4.8V7.3z"/><path d="M3.5 7.3L12 12l8.5-4.7M12 12v9.5"/></svg></span><b>🧊 3D Модель</b><small>360° айналдыр, бас</small></button>
-  <button class="tool" data-t="tutor"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 5h16v11H9l-5 4z"/><path d="M9 10h.01M12 10h.01M15 10h.01" stroke-width="2.6" stroke-linecap="round"/></svg></span><b>ЖИ-Тьютор (Емтихан)</b><small>Зерекпен сөйлес</small></button>
+  <button class="tool" data-t="model3d"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 2.5l8.5 4.8v9.4L12 21.5l-8.5-4.8V7.3z"/><path d="M3.5 7.3L12 12l8.5-4.7M12 12v9.5"/></svg></span><b>3D Модель</b><small>360° айналдыр, бас</small></button>
+  <button class="tool" data-t="tutor"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 5h16v11H9l-5 4z"/><path d="M9 10h.01M12 10h.01M15 10h.01" stroke-width="2.6" stroke-linecap="round"/></svg></span><b>ЖИ-Тьютор (Емтихан)</b><small>BioBot-пен сөйлес</small></button>
  </nav>
 </div></section>
 
@@ -322,6 +324,7 @@ svg .lb path{stroke:#10231a;stroke-width:1.2;fill:none;opacity:.6}
 .login::backdrop,.jour::backdrop{background:rgba(10,30,20,.6)}
 .login form{display:grid;gap:12px}.login .lic{font-size:44px;text-align:center}.login h2{font-size:24px;text-align:center}.login p{margin:0;text-align:center}
 .login label{display:grid;gap:4px;font:700 13px Inter;color:var(--mute)}
+.ltp{display:grid;gap:10px;padding:14px;border-radius:16px;background:var(--bg);border:1px solid var(--line)}.ltp[hidden]{display:none}.ltpb{display:grid;grid-template-columns:1fr 1fr;gap:8px}.ltpb button{min-height:44px}
 .login input,.jpin input,.jbar input{font:600 16px Inter;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:12px;min-height:48px;padding:8px 14px}
 .lrow{display:grid;grid-template-columns:1fr 1fr;gap:10px}.lerr{color:var(--bad);font-weight:700;min-height:1em}
 .lgo{min-height:52px;font-size:17px}.lteach{background:none;border:0;color:var(--mute);font-size:13px;text-decoration:underline;min-height:36px}
@@ -357,7 +360,6 @@ svg .lb path{stroke:#10231a;stroke-width:1.2;fill:none;opacity:.6}
 .panel{position:sticky;top:84px;display:flex;flex-direction:column;height:var(--ph,calc(100vh - 110px));min-height:520px;overflow:hidden}
 @media(max-width:1000px){.panel{position:static;height:640px}}
 .zt{flex:none;display:grid;grid-template-columns:132px minmax(0,1fr);gap:12px;align-items:center;padding:14px 16px 10px;background:radial-gradient(90% 120% at 0% 0%,var(--mint),transparent 70%),radial-gradient(80% 100% at 100% 100%,var(--sky),transparent 70%);border-bottom:1px solid var(--line)}
-#hero{width:100%;height:auto;overflow:visible;display:block}
 .zi b{display:block;font:900 20px Montserrat}
 .zi .st{display:inline-flex;align-items:center;gap:6px;font:700 13px Inter;padding:3px 10px;border-radius:99px;background:var(--card);border:1px solid var(--line);margin:4px 0 8px}
 .zi .st i{width:8px;height:8px;border-radius:50%;background:var(--teal)}
@@ -367,17 +369,37 @@ svg .lb path{stroke:#10231a;stroke-width:1.2;fill:none;opacity:.6}
 .mode{display:inline-flex;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:3px}
 .mode button{border:0;min-height:34px;padding:4px 10px;font-size:13px;background:none;border-radius:9px}
 .mode button[aria-pressed=true]{background:var(--em);color:#fff}
-#hero .m,#hero .ey{display:none}
-#hero[data-mood=idle] .m-idle,#hero[data-mood=talk] .m-talk,#hero[data-mood=happy] .m-happy,#hero[data-mood=think] .m-think,#hero[data-mood=oops] .m-oops{display:inline}
-#hero:not([data-mood=happy]) .ey-open{display:inline}#hero[data-mood=happy] .ey-happy{display:inline}
-#hero .body{transform-origin:150px 330px}
+#hero{width:100%;height:auto;overflow:visible;display:block}
+#hero .body{transform-origin:150px 340px;animation:breathe 3.4s ease-in-out infinite}
+#hero[data-mood=think] .body{animation:ponder 1.8s ease-in-out infinite}
+#hero[data-mood=talk] .body{animation:chat .9s ease-in-out infinite}
 #hero[data-mood=happy] .body{animation:hop .6s ease 2}
 #hero[data-mood=oops] .body{animation:shake .4s ease 2}
-#hero[data-mood=think] .pup{transform:translate(2px,-4px)}
-#hero .pup{transition:transform .3s}
-#hero .lids{transform-origin:150px 150px;animation:blink 4.5s infinite}
-#hero[data-mood=talk] .m-talk{animation:talk .25s infinite alternate;transform-origin:150px 196px}
-#hero .bub{animation:rise 2.4s infinite}#hero .bub:nth-of-type(2){animation-delay:.8s}#hero .bub:nth-of-type(3){animation-delay:1.6s}
+#hero .eye{fill:#5eead4;transition:fill .3s}
+#hero .eyes{transform-box:fill-box;transform-origin:center;animation:bbBlink 4.5s infinite}
+#hero[data-mood=think] .eye{animation:bbScan 1.1s ease-in-out infinite}
+#hero[data-mood=think] .eyes{animation:bbBlink 1.6s infinite}
+#hero[data-mood=happy] .eyes{transform:scaleY(.45) translateY(-6px);animation:none}#hero[data-mood=happy] .eye{fill:#86efac}
+#hero[data-mood=oops] .eye{fill:#fbbf24}
+#hero .bar{fill:#5eead4;transform-box:fill-box;transform-origin:50% 50%;transform:scaleY(.22);transition:transform .08s linear}
+#hero[data-mood=happy] .bar{fill:#86efac}#hero[data-mood=oops] .bar{fill:#fbbf24}
+#hero[data-mood=talk]:not([data-live]) .bar{animation:bbEq .42s ease-in-out infinite alternate}
+#hero[data-mood=talk]:not([data-live]) .bar:nth-child(2){animation-duration:.31s}#hero[data-mood=talk]:not([data-live]) .bar:nth-child(3){animation-duration:.5s}
+#hero[data-mood=talk]:not([data-live]) .bar:nth-child(4){animation-duration:.27s}#hero[data-mood=talk]:not([data-live]) .bar:nth-child(5){animation-duration:.44s}#hero[data-mood=talk]:not([data-live]) .bar:nth-child(6){animation-duration:.36s}
+#hero[data-mood=think] .bar{animation:bbDots 1.2s ease-in-out infinite}#hero[data-mood=think] .bar:nth-child(even){animation-delay:.3s}
+#hero .ant{animation:bbAnt 2.4s ease-in-out infinite;transform-box:fill-box;transform-origin:center}#hero .ant-glow{animation:bbAnt 2.4s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+#hero[data-mood=think] .ant,#hero[data-mood=think] .ant-glow{animation-duration:.6s}
+#hero .led{animation:bbLed 1.8s infinite}#hero .led.l2{animation-delay:.6s}#hero .led.l3{animation-delay:1.2s}
+#hero[data-mood=think] .bub{animation:rise 2.4s infinite}#hero[data-mood=think] .bub:nth-of-type(2){animation-delay:.8s}#hero[data-mood=think] .bub:nth-of-type(3){animation-delay:1.6s}
+@keyframes bbBlink{0%,93%,100%{transform:scaleY(1)}96%{transform:scaleY(.1)}}
+@keyframes bbScan{0%,100%{fill:#5eead4}50%{fill:#34d399}}
+@keyframes bbEq{from{transform:scaleY(.25)}to{transform:scaleY(1.15)}}
+@keyframes bbDots{0%,100%{transform:scaleY(.22)}50%{transform:scaleY(.5)}}
+@keyframes bbAnt{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.55;transform:scale(1.25)}}
+@keyframes bbLed{0%,100%{opacity:1}50%{opacity:.25}}
+@keyframes breathe{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(-3px) scale(1.012)}}
+@keyframes ponder{0%,100%{transform:rotate(-2.5deg)}50%{transform:rotate(2.5deg) translateY(-2px)}}
+@keyframes chat{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
 @keyframes hop{50%{transform:translateY(-12px)}}
 @keyframes shake{25%{transform:rotate(-3deg)}75%{transform:rotate(3deg)}}
 @keyframes blink{0%,95%,100%{transform:scaleY(0)}97%{transform:scaleY(1)}}
@@ -403,14 +425,17 @@ svg .lb path{stroke:#10231a;stroke-width:1.2;fill:none;opacity:.6}
 @keyframes pulse{50%{box-shadow:0 0 0 8px rgba(224,72,90,.2)}}
 .quick{flex:none;max-height:96px;overflow-y:auto;display:flex;gap:6px;padding:8px 10px 0;flex-wrap:wrap;background:var(--card)}
 .quick:empty{display:none}
+.lsn.nudge{animation:pulse2 1s 6;background:var(--amb)!important;color:#3b2600!important}
 .quick button{min-height:34px;padding:4px 12px;font-size:13px;border-radius:10px}
 </style>
 
 <dialog id="login" class="login" aria-labelledby="lh"><form id="lform"><div class="lic">🧪</div><h2 id="lh">BioMax AI-ға қош келдің!</h2><p>Нәтижелерің мұғалімнің <b>Live журналына</b> өзі жазылып отырады.</p>
 <label>Аты-жөнің<input id="lname" autocomplete="name" placeholder="Мысалы: Айгерім Сейтқали" maxlength="60"></label>
-<div class="lrow"><label>Сыныбың<input id="lcls" placeholder="7 «А»" maxlength="12"></label><label>Сынып коды<input id="lcode" value="BIO2026" maxlength="20" autocapitalize="characters"></label></div>
+<div class="lrow"><label>Сыныбың<input id="lcls" placeholder="7 «А»" maxlength="12"></label><label>Сынып коды<input id="lcode" placeholder="Мұғалім берген код" maxlength="20" autocapitalize="characters" autocomplete="off"></label></div>
 <p class="lerr" id="lerr" role="alert"></p><button class="pri lgo">Бастау →</button>
-<p class="note">Атың мен нәтижелерің тек мұғаліміңе көрінеді.</p><button type="button" class="lteach" id="lteach">Мен мұғаліммін — журналсыз кіру</button></form></dialog>
+<p class="note">Атың мен нәтижелерің тек мұғаліміңе көрінеді.</p><button type="button" class="lteach" id="lteach">Мен мұғаліммін — журналсыз кіру</button>
+<div class="ltp" id="ltp" hidden><label>Мұғалімнің PIN-коды<input id="ltpin" type="password" inputmode="numeric" autocomplete="off" maxlength="20" placeholder="••••"></label>
+<div class="ltpb"><button type="button" id="ltback">← Оқушы ретінде</button><button type="button" class="pri" id="ltgo">Кіру</button></div><p class="lerr" id="lterr" role="alert"></p></div></form></dialog>
 <dialog id="jour" class="jour" aria-labelledby="jh"><div class="jtop"><h2 id="jh">📊 Live журнал</h2><span class="jlive"><i></i>Live</span><button type="button" id="jclose" aria-label="Жабу">✕</button></div>
 <form id="jpinf" class="jpin"><p>Сынып журналын ашу үшін мұғалімнің PIN-кодын енгізіңіз.</p><input id="jpin" type="password" inputmode="numeric" autocomplete="off" placeholder="PIN-код" aria-label="PIN-код"><button class="pri">Ашу</button><p class="lerr" id="jperr" role="alert"></p></form>
 <div class="jmain"><div class="jbar"><label class="sel"><span>Сынып коды</span><input id="jcode" value="BIO2026"></label><button type="button" id="jref">🔄 Жаңарту</button><button type="button" id="jcsv" class="pri">⬇ Excel (CSV)</button><span class="jinfo" id="jinfo">Жүктелуде…</span></div>
@@ -422,69 +447,66 @@ svg .lb path{stroke:#10231a;stroke-width:1.2;fill:none;opacity:.6}
   <div id="wsBody"></div>
  </section>
 
- <aside class="panel c3" id="zpanel" aria-label="Зерек AI тьютор панелі">
-  <button type="button" class="pclose" id="pclose" aria-label="Зерек чатын жабу">✕</button>
+ <aside class="panel c3" id="zpanel" aria-label="BioBot тьютор панелі">
+  <button type="button" class="pclose" id="pclose" aria-label="BioBot чатын жабу">✕</button>
   <div class="zt">
-    <div class="ava" id="ava" data-r=""><svg id="hero" data-mood="idle" viewBox="0 0 300 360" role="img" aria-label="Ақ халатты зерттеуші Зерек">
+    <div class="ava" id="ava" data-r=""><svg id="hero" data-mood="idle" viewBox="0 0 300 360" role="img" aria-label="Робот-зертханашы BioBot">
      <defs>
-      <radialGradient id="sk" cx=".4" cy=".35" r=".75"><stop offset="0" stop-color="#ffe6cf"/><stop offset=".7" stop-color="#f5c39b"/><stop offset="1" stop-color="#e2a57a"/></radialGradient>
-      <linearGradient id="hr" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4a2f22"/><stop offset="1" stop-color="#2c1b13"/></linearGradient>
-      <linearGradient id="ct" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset=".6" stop-color="#eef3f1"/><stop offset="1" stop-color="#cfdcd7"/></linearGradient>
-      <linearGradient id="sh" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2e8a6c"/><stop offset="1" stop-color="#1B5E4B"/></linearGradient>
-      <radialGradient id="ir" cx=".4" cy=".35" r=".7"><stop offset="0" stop-color="#5a8f7d"/><stop offset="1" stop-color="#1d3a31"/></radialGradient>
-      <linearGradient id="lq" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8ef0b8"/><stop offset="1" stop-color="#22a874"/></linearGradient>
-      <filter id="ds" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx="0" dy="4" stdDeviation="5" flood-color="#0b2a20" flood-opacity=".18"/></filter>
+      <linearGradient id="bbShell" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset=".55" stop-color="#eef6f3"/><stop offset="1" stop-color="#cfe3dc"/></linearGradient>
+      <linearGradient id="bbVisor" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#123b33"/><stop offset="1" stop-color="#061b17"/></linearGradient>
+      <linearGradient id="bbTeal" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2dd4bf"/><stop offset="1" stop-color="#0d9488"/></linearGradient>
+      <radialGradient id="bbGlow"><stop offset="0" stop-color="#5eead4" stop-opacity=".9"/><stop offset="1" stop-color="#5eead4" stop-opacity="0"/></radialGradient>
+      <filter id="bbNeon" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="3" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+      <filter id="bbShadow" x="-20%" y="-20%" width="140%" height="150%"><feDropShadow dx="0" dy="6" stdDeviation="6" flood-color="#0f5132" flood-opacity=".22"/></filter>
      </defs>
-     <ellipse cx="150" cy="345" rx="88" ry="11" fill="#0b2a20" opacity=".12"/>
-     <g class="body" filter="url(#ds)">
-      <path d="M62 340c4-62 30-96 88-100 58 4 84 38 88 100z" fill="url(#ct)" stroke="#c5d3cd" stroke-width="2"/>
-      <path d="M128 242l22 56 22-56c-8-3-15-4-22-4s-14 1-22 4z" fill="url(#sh)"/>
-      <path d="M150 252l-7 10 7 34 7-34z" fill="#f2a93b"/>
-      <path d="M128 242l-18 18 26 60 14-22zM172 242l18 18-26 60-14-22z" fill="#fff" stroke="#c5d3cd" stroke-width="1.5"/>
-      <rect x="184" y="282" width="30" height="26" rx="5" fill="#f2f6f4" stroke="#c5d3cd"/>
-      <rect x="190" y="272" width="4" height="18" rx="2" fill="#1B5E4B"/><rect x="198" y="275" width="4" height="15" rx="2" fill="#e0485a"/>
-      <g>
-       <path d="M76 300c-6 10-6 22 4 30" stroke="url(#ct)" stroke-width="22" stroke-linecap="round" fill="none"/>
-       <circle cx="84" cy="324" r="11" fill="url(#sk)"/>
-       <path d="M72 280h22l-2 10 14 30c3 7-2 14-10 14H72c-8 0-13-7-10-14l14-30z" fill="#e9fbf2" opacity=".85" stroke="#9cd8bd" stroke-width="2"/>
-       <path d="M66 318c6-4 30-4 36 0l3 6c2 5-2 10-8 10H71c-6 0-10-5-8-10z" fill="url(#lq)"/>
-       <circle class="bub" cx="78" cy="306" r="3" fill="#8ef0b8"/><circle class="bub" cx="88" cy="300" r="2.5" fill="#8ef0b8"/><circle class="bub" cx="84" cy="310" r="2" fill="#8ef0b8"/>
+     <ellipse cx="150" cy="345" rx="78" ry="9" fill="#0f5132" opacity=".12"/>
+     <g class="body" filter="url(#bbShadow)">
+      <!-- антенна -->
+      <line x1="150" y1="62" x2="150" y2="28" stroke="#0f766e" stroke-width="5" stroke-linecap="round"/>
+      <circle class="ant-glow" cx="150" cy="24" r="16" fill="url(#bbGlow)"/>
+      <circle class="ant" cx="150" cy="24" r="8" fill="#2dd4bf"/>
+      <!-- құлақ модульдері -->
+      <rect x="42" y="112" width="22" height="50" rx="10" fill="url(#bbTeal)"/>
+      <rect x="236" y="112" width="22" height="50" rx="10" fill="url(#bbTeal)"/>
+      <!-- бас -->
+      <rect x="58" y="60" width="184" height="152" rx="52" fill="url(#bbShell)" stroke="#0f766e" stroke-width="3"/>
+      <path d="M86 74 Q150 58 214 74" stroke="#ffffff" stroke-width="6" stroke-linecap="round" fill="none" opacity=".9"/>
+      <!-- экран-бет -->
+      <rect x="80" y="88" width="140" height="100" rx="36" fill="url(#bbVisor)"/>
+      <rect x="80" y="88" width="140" height="100" rx="36" fill="none" stroke="#2dd4bf" stroke-opacity=".35" stroke-width="2"/>
+      <g class="eyes" filter="url(#bbNeon)">
+       <rect class="eye" x="106" y="110" width="26" height="32" rx="12"/>
+       <rect class="eye" x="168" y="110" width="26" height="32" rx="12"/>
       </g>
-      <rect x="138" y="214" width="24" height="28" rx="10" fill="#e7b38a"/>
-      <path d="M86 128c0-46 28-74 64-74s64 28 64 74v18H86z" fill="url(#hr)"/>
-      <ellipse cx="90" cy="156" rx="12" ry="16" fill="url(#sk)"/><ellipse cx="210" cy="156" rx="12" ry="16" fill="url(#sk)"/>
-      <ellipse cx="150" cy="150" rx="62" ry="68" fill="url(#sk)"/>
-      <path d="M88 138c8-38 34-58 66-56 30 2 52 22 58 54-20-4-40-16-52-32-12 18-40 32-72 34z" fill="url(#hr)"/>
-      <path d="M140 84c4-14 18-22 32-18-10 2-16 8-18 16z" fill="#5a3a29"/>
-      <ellipse cx="114" cy="178" rx="12" ry="7" fill="#ff8f8f" opacity=".35"/><ellipse cx="186" cy="178" rx="12" ry="7" fill="#ff8f8f" opacity=".35"/>
-      <g class="ey ey-open">
-       <ellipse cx="126" cy="152" rx="12" ry="14" fill="#fff"/><ellipse cx="174" cy="152" rx="12" ry="14" fill="#fff"/>
-       <g class="pup"><circle cx="127" cy="154" r="8" fill="url(#ir)"/><circle cx="175" cy="154" r="8" fill="url(#ir)"/><circle cx="130" cy="150" r="3" fill="#fff"/><circle cx="178" cy="150" r="3" fill="#fff"/></g>
-       <g class="lids"><rect x="112" y="137" width="28" height="30" rx="12" fill="#f0bd95"/><rect x="160" y="137" width="28" height="30" rx="12" fill="#f0bd95"/></g>
+      <g class="eq" filter="url(#bbNeon)">
+       <rect class="bar" x="122" y="154" width="6" height="20" rx="3"/>
+       <rect class="bar" x="132" y="154" width="6" height="20" rx="3"/>
+       <rect class="bar" x="142" y="154" width="6" height="20" rx="3"/>
+       <rect class="bar" x="152" y="154" width="6" height="20" rx="3"/>
+       <rect class="bar" x="162" y="154" width="6" height="20" rx="3"/>
+       <rect class="bar" x="172" y="154" width="6" height="20" rx="3"/>
       </g>
-      <g class="ey ey-happy" stroke="#3a2519" stroke-width="4" fill="none" stroke-linecap="round"><path d="M115 156q11-12 22 0"/><path d="M163 156q11-12 22 0"/></g>
-      <g stroke="#2c1b13" stroke-width="4" stroke-linecap="round" fill="none">
-       <g class="m m-idle m-talk m-happy"><path d="M112 128q14-8 26-2"/><path d="M162 126q12-6 26 2"/></g>
-       <g class="m m-think"><path d="M112 124q14-10 26-4"/><path d="M162 130q12-2 26 0"/></g>
-       <g class="m m-oops"><path d="M114 130q12-8 24 0"/><path d="M162 130q12-8 24 0"/></g>
-      </g>
-      <g fill="none" stroke="#1B5E4B" stroke-width="3" opacity=".85"><circle cx="126" cy="152" r="19"/><circle cx="174" cy="152" r="19"/><path d="M145 150q5-4 10 0"/></g>
-      <path class="m m-idle" d="M136 192q14 12 28 0" stroke="#8a3b2c" stroke-width="4" fill="none" stroke-linecap="round"/>
-      <path class="m m-talk" d="M136 190q14 18 28 0z" fill="#8a3b2c"/>
-      <path class="m m-happy" d="M130 188q20 26 40 0z" fill="#8a3b2c"/>
-      <path class="m m-happy" d="M138 200q12 8 24 0" fill="#ff8f8f"/>
-      <path class="m m-think" d="M140 196q10-4 22 2" stroke="#8a3b2c" stroke-width="4" fill="none" stroke-linecap="round"/>
-      <ellipse class="m m-oops" cx="150" cy="196" rx="8" ry="10" fill="#8a3b2c"/>
+      <!-- мойын және дене -->
+      <rect x="132" y="210" width="36" height="16" rx="6" fill="#9fc7bb"/>
+      <rect x="88" y="222" width="124" height="104" rx="38" fill="url(#bbShell)" stroke="#0f766e" stroke-width="3"/>
+      <rect x="112" y="240" width="76" height="58" rx="18" fill="url(#bbVisor)"/>
+      <path class="flask" d="M144 250h12M146 250v12l-10 18a5 5 0 0 0 4 8h20a5 5 0 0 0 4-8l-10-18v-12" stroke="#5eead4" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M139 280h22" stroke="#5eead4" stroke-width="3" stroke-linecap="round" opacity=".6"/>
+      <circle class="led" cx="128" cy="312" r="4" fill="#22c55e"/><circle class="led l2" cx="150" cy="312" r="4" fill="#f59e0b"/><circle class="led l3" cx="172" cy="312" r="4" fill="#2dd4bf"/>
+      <!-- қолдар -->
+      <rect x="58" y="236" width="28" height="70" rx="14" fill="url(#bbTeal)"/>
+      <rect x="214" y="236" width="28" height="70" rx="14" fill="url(#bbTeal)"/>
+      <circle class="bub" cx="236" cy="226" r="5" fill="#5eead4" opacity=".0"/><circle class="bub" cx="244" cy="232" r="3.5" fill="#5eead4" opacity=".0"/><circle class="bub" cx="230" cy="236" r="3" fill="#5eead4" opacity=".0"/>
      </g>
     </svg></div>
    <div class="zi">
-    <b>Зерек AI</b>
+    <b>BioBot</b>
     <span class="st" id="moodL" data-m="idle"><i></i><span>Дайын</span></span>
     <span id="status">онлайн · ЖИ-зерттеуші</span><span id="syncSt" class="syncSt"></span>
     <button type="button" class="olyb" id="olyBtn">⭐ Олимпиада сұрағы</button>
     <div class="zrow">
      <div class="mode" role="group" aria-label="Режим"><button id="mExam" aria-pressed="true">Емтихан</button><button id="mTutor" aria-pressed="false">Сұрақ-жауап</button></div>
-     <button type="button" class="rb" id="spk" aria-pressed="true" aria-label="Зеректің дауысын қосу/өшіру" title="Зеректің дауысы"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9z"/><path class="w" d="M16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11"/><path class="x" d="M17 9l5 6M22 9l-5 6"/></svg></button>
+     <button type="button" class="rb" id="spk" aria-pressed="true" aria-label="BioBot-тың дауысын қосу/өшіру" title="BioBot-тың дауысы"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9z"/><path class="w" d="M16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11"/><path class="x" d="M17 9l5 6M22 9l-5 6"/></svg></button>
     </div>
    </div>
   </div>
@@ -497,7 +519,7 @@ svg .lb path{stroke:#10231a;stroke-width:1.2;fill:none;opacity:.6}
    <button class="rb pri" aria-label="Жіберу"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 20l18-8L3 4v6l12 2-12 2z"/></svg></button>
   </form>
  </aside>
- <button type="button" class="fab" id="fab" aria-controls="zpanel" aria-expanded="false" aria-label="Зерек AI чатын ашу"><span class="fi">💬</span><span class="fl">Зерек AI</span><i class="fdot"></i></button>
+ <button type="button" class="fab" id="fab" aria-controls="zpanel" aria-expanded="false" aria-label="BioBot чатын ашу"><span class="fi">💬</span><span class="fl">BioBot</span><i class="fdot"></i></button>
 </main>
 
 
@@ -561,6 +583,522 @@ svg .lb path{stroke:#10231a;stroke-width:1.2;fill:none;opacity:.6}
 }
 @media (max-width:767px) and (prefers-reduced-motion:no-preference){.panel{animation:sheet .25s ease}}
 @keyframes sheet{from{transform:translateY(40px);opacity:.4}}
+/* Хостингтің «Powered by …» белгісі төменгі оң жақ бұрышта тұрады — біздің батырмалар оның астында қалмасын */
+body.has-badge{--bb:64px;padding-bottom:var(--bb)}
+body.has-badge .cin{padding-bottom:calc(10px + var(--bb))}
+body.has-badge .fab{bottom:calc(14px + var(--bb) + env(safe-area-inset-bottom,0px))}
+@media(max-width:767px){body.has-badge .cin{padding-bottom:calc(10px + var(--bb) + env(safe-area-inset-bottom,0px))}}
+</style>
+<style id="ds">.msg .bd{white-space:pre-line}
+.msg.book .bd{border-left:3px solid var(--em2,#08765A);padding-left:10px}
+/* =====================================================================
+   BioMax AI — Premium дизайн жүйесі (тек визуалды қабат).
+   Логикаға, JavaScript-ке, мазмұнға тиіспейді: бар класстардың сыртқы көрінісін ғана өзгертеді.
+   Өлшем/орналасуға қатысты ережелер тек ≥768px экранда — мобильді орналасу бұзылмайды.
+   ===================================================================== */
+
+/* ---------- 1. Қаріптер (сайттың өз ішінде; қазақтың Ә Ғ Қ Ң Ө Ұ Ү Һ І әріптері толық) ---------- */
+@font-face{font-family:"Inter";font-style:normal;font-weight:100 900;font-display:swap;src:url(assets/fonts/inter-cyrillic-ext-wght-normal.woff2) format("woff2-variations");unicode-range:U+0460-052F,U+1C80-1C8A,U+20B4,U+2DE0-2DFF,U+A640-A69F,U+FE2E-FE2F}
+@font-face{font-family:"Inter";font-style:normal;font-weight:100 900;font-display:swap;src:url(assets/fonts/inter-cyrillic-wght-normal.woff2) format("woff2-variations");unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
+@font-face{font-family:"Inter";font-style:normal;font-weight:100 900;font-display:swap;src:url(assets/fonts/inter-latin-ext-wght-normal.woff2) format("woff2-variations");unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C4,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:"Inter";font-style:normal;font-weight:100 900;font-display:swap;src:url(assets/fonts/inter-latin-wght-normal.woff2) format("woff2-variations");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+/* Тақырыптар: Onest (Manrope-қа ұқсас геометриялық гротеск; Manrope-та Ә Ғ Қ Ң Ұ жоқ болғандықтан таңдалды).
+   Ескі «Montserrat» сілтемелері де осы қаріпке бағытталады — барлық тақырып бір стильде. */
+@font-face{font-family:"Onest";font-style:normal;font-weight:100 900;font-display:swap;src:url(assets/fonts/onest-cyrillic-ext-wght-normal.woff2) format("woff2-variations");unicode-range:U+0460-052F,U+1C80-1C8A,U+20B4,U+2DE0-2DFF,U+A640-A69F,U+FE2E-FE2F}
+@font-face{font-family:"Onest";font-style:normal;font-weight:100 900;font-display:swap;src:url(assets/fonts/onest-cyrillic-wght-normal.woff2) format("woff2-variations");unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
+@font-face{font-family:"Onest";font-style:normal;font-weight:100 900;font-display:swap;src:url(assets/fonts/onest-latin-ext-wght-normal.woff2) format("woff2-variations");unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C4,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:"Onest";font-style:normal;font-weight:100 900;font-display:swap;src:url(assets/fonts/onest-latin-wght-normal.woff2) format("woff2-variations");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:"Montserrat";font-style:normal;font-weight:100 900;font-display:swap;src:url(assets/fonts/onest-cyrillic-ext-wght-normal.woff2) format("woff2-variations");unicode-range:U+0460-052F,U+1C80-1C8A,U+20B4,U+2DE0-2DFF,U+A640-A69F,U+FE2E-FE2F}
+@font-face{font-family:"Montserrat";font-style:normal;font-weight:100 900;font-display:swap;src:url(assets/fonts/onest-cyrillic-wght-normal.woff2) format("woff2-variations");unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
+@font-face{font-family:"Montserrat";font-style:normal;font-weight:100 900;font-display:swap;src:url(assets/fonts/onest-latin-ext-wght-normal.woff2) format("woff2-variations");unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C4,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:"Montserrat";font-style:normal;font-weight:100 900;font-display:swap;src:url(assets/fonts/onest-latin-wght-normal.woff2) format("woff2-variations");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+
+/* ---------- 2. Дизайн токендері (жарық / қараңғы режим) ---------- */
+:root{
+  --fh:"Onest","Inter",system-ui,sans-serif;
+  --fb:"Inter",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --bg:light-dark(#F5F8F7,#0c1311);
+  --card:light-dark(#FFFFFF,#131b18);
+  --ink:light-dark(#142923,#e8f1ed);
+  --mute:light-dark(#71817B,#94a8a0);
+  --em:light-dark(#064E3B,#3ccf98);
+  --em2:light-dark(#08765A,#2fb487);
+  --emi:light-dark(#FFFFFF,#04281d);
+  --teal:light-dark(#08765A,#4fd1a5);
+  --amb:#F5B82E;
+  --mint:light-dark(#DDF5EC,#123228);
+  --sky:light-dark(#E9F7F1,#102c25);
+  --line:light-dark(rgba(20,41,35,.09),rgba(232,241,237,.09));
+  --line2:light-dark(rgba(20,41,35,.14),rgba(232,241,237,.15));
+  --ring:light-dark(rgba(8,118,90,.18),rgba(79,209,165,.25));
+  --sh:0 1px 2px light-dark(rgba(6,78,59,.05),rgba(0,0,0,.3)),0 8px 24px -14px light-dark(rgba(6,78,59,.16),rgba(0,0,0,.5));
+  --sh2:0 2px 6px light-dark(rgba(6,78,59,.06),rgba(0,0,0,.35)),0 20px 44px -20px light-dark(rgba(6,78,59,.30),rgba(0,0,0,.6));
+  --grad:linear-gradient(145deg,#0a8a69 0%,#08765A 45%,#064E3B 100%);
+  --ease:cubic-bezier(.2,.7,.2,1);
+}
+
+/* ---------- 3. Негізгі типографика ---------- */
+html{-webkit-text-size-adjust:100%}
+body{font-family:var(--fb);font-size:15.5px;line-height:1.6;letter-spacing:-.003em;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;text-rendering:optimizeLegibility;font-feature-settings:"cv11","ss03"}
+h1,h2,h3{font-family:var(--fh);letter-spacing:-.022em;line-height:1.15;font-weight:750}
+input,select,textarea,button{font-family:var(--fb)}
+::selection{background:var(--mint);color:var(--ink)}
+
+/* ---------- 4. Батырмалар, өрістер — жұмсақ микроанимация ---------- */
+button,.wab{transition:background-color .18s var(--ease),border-color .18s var(--ease),color .18s var(--ease),box-shadow .2s var(--ease),transform .12s var(--ease)}
+button:hover{border-color:var(--line2)}
+button:active,.wab:active{transform:scale(.97)}
+button.pri{background:var(--grad);border-color:transparent;color:#fff;box-shadow:0 6px 16px -8px rgba(6,78,59,.6)}
+button.pri:hover{filter:brightness(1.06);box-shadow:0 10px 22px -10px rgba(6,78,59,.7)}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:none;box-shadow:0 0 0 4px var(--ring);border-color:var(--teal)}
+input,select,textarea{transition:border-color .18s,box-shadow .18s,background-color .18s}
+.c3{border-color:var(--line);box-shadow:var(--sh)}
+
+/* ---------- 5. Header — біртұтас, «шыны» әсерлі ---------- */
+.top{background:light-dark(rgba(255,255,255,.82),rgba(19,27,24,.82));-webkit-backdrop-filter:saturate(1.6) blur(16px);backdrop-filter:saturate(1.6) blur(16px);border-bottom:1px solid var(--line)}
+.logo{font-family:var(--fh);font-weight:800;letter-spacing:-.03em}
+.logo b{color:var(--teal);background:linear-gradient(120deg,#0ea47a,#08765A);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+.seg{background:light-dark(#EEF3F1,#0f1714);border-color:var(--line)}
+.seg button{font-weight:650;color:var(--mute)}
+.seg button:hover{color:var(--ink)}
+.seg button[aria-pressed=true]{background:var(--grad);color:#fff;box-shadow:0 4px 12px -6px rgba(6,78,59,.6)}
+.search{background:var(--card);border-color:var(--line2);transition:border-color .18s,box-shadow .18s}
+.search:focus-within{border-color:var(--teal);box-shadow:0 0 0 4px var(--ring)}
+.search input::placeholder{color:var(--mute)}
+.search svg{color:var(--mute)}
+.jBtn,#jBtn{background:var(--card);border:1px solid var(--line2)}
+.jBtn:hover{background:var(--sky)}
+#lesson{background:var(--card);border-color:var(--line2);font-weight:650}
+#lesson:hover{background:var(--sky)}
+#lesson[aria-pressed=true]{background:linear-gradient(135deg,#F5B82E,#f59e0b);border-color:transparent;color:#3b2600}
+.wab{box-shadow:0 6px 16px -10px rgba(18,140,126,.8)}
+.wab:hover{filter:brightness(1.05)}
+.lvl{background:var(--card);border-color:var(--line2);box-shadow:var(--sh)}
+.lvl .badge{background:linear-gradient(140deg,#FFD978,#F5B82E 55%,#e09a12);color:#3b2600;font-family:var(--fh);font-weight:800;box-shadow:inset 0 1px 0 rgba(255,255,255,.6),0 4px 10px -4px rgba(245,184,46,.7)}
+.lvl b{font-family:var(--fh);font-weight:700;letter-spacing:-.01em}
+.lvl small{color:var(--mute)}
+.lvl .xb{background:light-dark(#E6EEEB,#1f2a26)}
+.lvl .xb i,#xpb{background:linear-gradient(90deg,#14b884,#08765A)!important;transition:width .9s var(--ease)}
+
+/* ---------- 6. Тақырып жолағы ---------- */
+.band{background:radial-gradient(55% 140% at 0% 0%,light-dark(#E3F6EE,#10241d),transparent 70%),radial-gradient(45% 120% at 100% 0%,light-dark(#E9F7F2,#0f2520),transparent 70%)}
+.band h1{font-family:var(--fh);font-weight:800;letter-spacing:-.035em;line-height:1.08;color:var(--ink)}
+.pill{background:var(--card);border-color:var(--line2);color:var(--ink);font-weight:550}
+.pill.g{background:var(--grad);border-color:transparent;color:#fff}
+.mast{background:var(--card);border-color:var(--line2)}
+.mast .mb{background:light-dark(#E6EEEB,#1f2a26)}
+.mast .mb i,#mastB{background:linear-gradient(90deg,#2dd4a0,#08765A)!important;transition:width .9s var(--ease)}
+.sel span{color:var(--mute);letter-spacing:.02em;text-transform:uppercase;font-size:11px;font-weight:700}
+.sel select{background-color:var(--card);border-color:var(--line2);font-weight:600}
+.sel select:hover{border-color:var(--teal)}
+.pn button{background:var(--card);border-color:var(--line2)}
+.pn button:hover{background:var(--sky)}
+
+/* ---------- 7. Модуль карточкалары ---------- */
+.tool{border-color:var(--line);box-shadow:var(--sh);transition:transform .22s var(--ease),box-shadow .22s var(--ease),border-color .22s var(--ease),background-color .22s}
+.tool:hover{transform:translateY(-3px);box-shadow:var(--sh2);border-color:light-dark(rgba(8,118,90,.28),rgba(79,209,165,.35))}
+.tool .ic{background:var(--mint);color:var(--teal);transition:transform .25s var(--ease),background-color .2s}
+.tool:hover .ic{transform:scale(1.06)}
+.tool b{font-family:var(--fh);font-weight:700;letter-spacing:-.012em}
+.tool small{color:var(--mute)}
+.tool[aria-pressed=true]{background:var(--grad);border-color:transparent;color:#fff;box-shadow:0 14px 30px -16px rgba(6,78,59,.75)}
+.tool[aria-pressed=true] .ic{background:rgba(255,255,255,.16);color:#FFE29A}
+.tool[aria-pressed=true] small{color:rgba(255,255,255,.8)}
+
+/* ---------- 8. Жұмыс аймағы (Тақтадағы схема — басты визуалды орталық) ---------- */
+.ws{background-color:var(--card);background-image:radial-gradient(light-dark(rgba(8,118,90,.20),rgba(79,209,165,.14)) 1.2px,transparent 1.4px);background-size:22px 22px;background-position:-11px -11px}
+.wsh{border-bottom:1px solid var(--line)}
+.wsh h2{font-family:var(--fh);font-weight:800;letter-spacing:-.03em}
+.wsh p{color:var(--mute)}
+.scr{display:inline-flex;padding:3px 10px 3px 8px;border-radius:99px;background:var(--mint);color:var(--teal);font-weight:700;letter-spacing:.01em}
+.wsb button{background:var(--card);border-color:var(--line2);font-weight:600}
+.wsb button:hover{background:var(--sky);border-color:var(--teal);color:var(--em)}
+.board{background:radial-gradient(120% 140% at 0% 0%,#0b6b50 0%,#064E3B 55%,#053d2f 100%);box-shadow:inset 0 1px 0 rgba(255,255,255,.08),var(--sh2)}
+.board .st{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.16);backdrop-filter:blur(2px)}
+.bcard{border-color:var(--line);box-shadow:var(--sh);transition:transform .22s var(--ease),box-shadow .22s var(--ease),border-color .22s}
+.bcard:hover{transform:translateY(-4px);box-shadow:var(--sh2);border-color:light-dark(rgba(8,118,90,.28),rgba(79,209,165,.35))}
+.bcard .bic{box-shadow:0 1px 2px rgba(6,78,59,.06),0 10px 20px -12px rgba(6,78,59,.35)}
+.bcard b,.kc b{font-family:var(--fh);letter-spacing:-.015em}
+.part{border-color:var(--line);border-left-color:var(--teal);box-shadow:var(--sh)}
+.part h3{font-family:var(--fh)}
+.legend button{background:var(--card);border-color:var(--line2)}
+.legend button:hover{background:var(--sky)}
+.ktab{border-radius:16px;overflow:hidden;box-shadow:var(--sh)}
+.ktab th{background:light-dark(#F0F6F3,#17221e);font-family:var(--fh);letter-spacing:.01em}
+.kc{border-color:var(--line);box-shadow:var(--sh);transition:transform .22s var(--ease),box-shadow .22s var(--ease)}
+.kc:hover{transform:translateY(-3px);box-shadow:var(--sh2)}
+.gtabs button[aria-pressed=true],.mz button[aria-pressed=true]{background:var(--grad);color:#fff;border-color:transparent}
+.empty{color:var(--mute)}
+
+/* Жүктелу кезінде — кәсіби Skeleton UI (JS-ке тимейді: ішінде «typing» бар бос блокқа ғана) */
+.empty:has(.typing){display:grid;gap:14px;justify-items:center;padding:28px}
+.empty:has(.typing)::before{content:"";width:100%;max-width:640px;height:150px;border-radius:18px;background:linear-gradient(100deg,var(--mint) 20%,light-dark(#f1fbf7,#183a30) 40%,var(--mint) 60%);background-size:220% 100%;animation:dsShimmer 1.3s linear infinite}
+.empty:has(.typing)::after{content:"";width:72%;max-width:460px;height:14px;border-radius:8px;background:linear-gradient(100deg,var(--mint) 20%,light-dark(#f1fbf7,#183a30) 40%,var(--mint) 60%);background-size:220% 100%;animation:dsShimmer 1.3s linear infinite}
+@keyframes dsShimmer{from{background-position:120% 0}to{background-position:-100% 0}}
+
+/* Модуль ауысқанда мазмұн жұмсақ пайда болады (ойын ішіндегі жаңартуларға қолданылмайды) */
+#wsBody>:is(.bcards,.board,.sch,.ktab,.reel,.rwrap,.mn,.case,.m3,.kgrid,.mgrid,.vform,.vlist,.dintro,.part){animation:dsIn .32s var(--ease) both}
+.wsh{animation:dsIn .28s var(--ease) both}
+@keyframes dsIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+
+/* ---------- 9. BioBot блогы ---------- */
+.panel{border-color:var(--line);box-shadow:var(--sh2)}
+.zt{background:radial-gradient(120% 140% at 0% 0%,light-dark(#DDF5EC,#12322a) 0%,transparent 62%),linear-gradient(180deg,var(--card),var(--card));border-bottom:1px solid var(--line)}
+.ava{background:radial-gradient(120% 120% at 30% 20%,light-dark(#ffffff,#1f4d3f) 0%,light-dark(#EAF8F2,#16352c) 60%,light-dark(#D5F0E5,#0f2a23) 100%);border:1px solid light-dark(rgba(8,118,90,.18),rgba(79,209,165,.22));box-shadow:inset 0 1px 0 light-dark(rgba(255,255,255,.9),rgba(255,255,255,.12)),inset 0 -10px 20px -12px rgba(6,78,59,.25),0 12px 26px -16px rgba(6,78,59,.55)}
+#hero{filter:drop-shadow(0 8px 10px rgba(6,78,59,.18))}
+.zi b{font-family:var(--fh);font-weight:800;letter-spacing:-.03em}
+.zi .st{background:var(--card);border-color:var(--line2);font-weight:650}
+.zi .st i{position:relative;background:#16b97f!important;box-shadow:0 0 0 0 rgba(22,185,127,.55);animation:dsPulse 2s infinite}
+@keyframes dsPulse{0%{box-shadow:0 0 0 0 rgba(22,185,127,.5)}70%{box-shadow:0 0 0 7px rgba(22,185,127,0)}100%{box-shadow:0 0 0 0 rgba(22,185,127,0)}}
+#status{color:var(--mute)}
+.olyb{font-family:var(--fh);font-weight:750;background:linear-gradient(135deg,#FFE29A 0%,#F5B82E 55%,#eea514 100%);box-shadow:0 8px 18px -10px rgba(224,154,18,.8);transition:transform .18s var(--ease),box-shadow .2s var(--ease),filter .2s}
+.olyb:hover{transform:translateY(-1px);filter:brightness(1.04);box-shadow:0 12px 22px -10px rgba(224,154,18,.85)}
+.mode{background:light-dark(#EEF3F1,#0f1714);border-color:var(--line)}
+.mode button{font-weight:650;color:var(--mute)}
+.mode button[aria-pressed=true]{background:var(--grad);color:#fff;box-shadow:0 4px 10px -6px rgba(6,78,59,.6)}
+.rb{background:var(--card);border-color:var(--line2)}
+.rb:hover{background:var(--sky);color:var(--em)}
+.log{background:light-dark(#F7FAF9,#0e1512)}
+.msg{border-color:var(--line);line-height:1.5}
+.msg.bot{background:var(--card);box-shadow:0 1px 2px rgba(6,78,59,.05),0 6px 16px -12px rgba(6,78,59,.25)}
+.msg.me{background:var(--mint);color:light-dark(#0b3b2d,#e8f1ed)}
+.msg time{color:var(--mute)}
+.msg b{color:light-dark(#06654c,#6ee7b7)}
+.lsn{background:var(--mint);color:var(--em);font-weight:650}
+.lsn:hover{filter:brightness(.97)}
+.quick button{background:var(--card);border:1px solid light-dark(rgba(8,118,90,.25),rgba(79,209,165,.3));color:var(--em);font-weight:650;border-radius:99px}
+.quick button:hover{background:var(--mint);transform:translateY(-1px)}
+.cin{background:var(--card);border-top-color:var(--line)}
+.cin input{background:light-dark(#F5F8F7,#0e1512);border-color:var(--line2)}
+.cin button[type=submit],.cin .pri,.cin button:last-child{background:var(--grad);border-color:transparent;color:#fff}
+.typing span{background:var(--teal)}
+
+/* ---------- 10. Диалогтар ---------- */
+.login,.jour,.bmod{border:1px solid var(--line);box-shadow:0 30px 80px -20px rgba(6,32,24,.45)}
+.login h2{font-family:var(--fh);font-weight:800;letter-spacing:-.03em}
+.login input,.jpin input,.jbar input{background:light-dark(#F5F8F7,#0e1512);border-color:var(--line2)}
+.login::backdrop,.jour::backdrop{background:rgba(6,30,22,.45);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+.jtop{background:var(--grad)}
+.jt th{background:light-dark(#F0F6F3,#17221e);font-family:var(--fh)}
+.jt tr:hover td{background:light-dark(#F7FBF9,#141e1a)}
+
+/* ---------- 11. Мобильді батырма ---------- */
+.fab{background:var(--grad);box-shadow:0 14px 30px -12px rgba(6,78,59,.7);font-family:var(--fh);font-weight:750}
+
+/* ---------- 12. Өлшем мен орналасу — тек ≥768px (мобильді нұсқа өзгермейді) ---------- */
+@media (min-width:768px){
+  .bar1{min-height:68px;gap:16px}
+  .top .wrap.bar1{padding-inline:20px}
+  .logo{font-size:20px}
+  .seg{border-radius:12px;padding:3px}
+  .seg button{border-radius:9px;min-height:36px;padding:6px 14px}
+  .search{border-radius:14px;padding:3px 3px 3px 14px}
+  .search input{min-height:40px;font-size:15px}
+  .search button{border-radius:11px;min-height:40px}
+  .jBtn,#lesson,.wab{border-radius:12px;min-height:44px}
+  .lvl{border-radius:14px;padding:5px 12px 5px 5px}
+  .lvl .badge{border-radius:11px;width:38px;height:38px}
+  .band{padding:20px 0 4px}
+  .band h1{font-size:clamp(28px,3.1vw,42px)}
+  .meta{gap:8px}
+  .pill,.mast{padding:4px 12px}
+  .sel select{border-radius:12px;min-height:44px}
+  .pn button{border-radius:12px;min-height:44px}
+  .mods{gap:12px;margin:16px 0 18px}
+  .tool{border-radius:18px;padding:14px 14px;min-height:82px;gap:3px 12px}
+  .tool .ic{width:44px;height:44px;border-radius:13px}
+  .tool .ic svg{width:22px;height:22px}
+  .tool b{font-size:14.5px;line-height:1.25}
+  .tool small{font-size:12.5px;line-height:1.35}
+  .ws{border-radius:24px;padding:24px}
+  .wsh{padding-bottom:16px;margin-bottom:18px}
+  .wsh h2{font-size:clamp(22px,2.1vw,28px)}
+  .wsb button{border-radius:11px;min-height:40px;padding:6px 14px}
+  .panel{border-radius:24px}
+  .zt{padding:16px 16px 12px}
+  .ava{border-radius:24px}
+  .msg{border-radius:18px;padding:10px 14px 7px}
+  .msg.bot{border-top-left-radius:6px}.msg.me{border-top-right-radius:6px}
+  .cin{padding:12px}
+  .cin input{border-radius:14px;min-height:46px}
+}
+/* Карточкалар торы: кең экранда 8, ноутбук/планшетте 4 бағана (мәтін қысылмайды) */
+@media (min-width:768px) and (max-width:1799px){
+  .mods{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .tool{min-height:72px}
+}
+@media (min-width:1800px){
+  .mods{grid-template-columns:repeat(8,minmax(0,1fr))}
+}
+/* Планшет: header екі жолға ретті бөлінеді — логотип + оң жақ батырмалар, астында сынып/іздеу/журнал */
+@media (min-width:768px) and (max-width:1099px){
+  .bar1{display:flex;flex-wrap:wrap;align-items:center;padding-block:8px;row-gap:8px}
+  .logo{margin-inline-end:auto}
+  .rt{order:2}
+  .mid{order:3;flex-basis:100%;justify-content:flex-start}
+  .search{max-width:none}
+}
+/* Ноутбук: header жинақы — іздеу жолағы мен батырмалар бір жолға сыйсын */
+@media (min-width:768px) and (max-width:1199px){
+  .bar1{gap:10px}
+  .search input{font-size:14px}
+  #lesson{padding:8px 12px}
+  .lvl b{font-size:13px}.lvl .xb{width:72px}
+}
+
+/* ---------- 12б. Header: тыныш WhatsApp, иконка-батырмалар ---------- */
+.wab{background:var(--card);color:#12946f;border:1px solid var(--line2);box-shadow:var(--sh);font-family:var(--fb);font-weight:650}
+.wab:hover{background:light-dark(#E8F8F0,#12302a);filter:none}
+.wab svg{color:#1aa86f}
+.jBtn{display:inline-flex;align-items:center;gap:6px;color:var(--ink)}
+.jBtn .hi{width:18px;height:18px;color:var(--teal);flex:none}
+@media (min-width:768px) and (max-width:1599px){
+  /* ноутбукта іздеу жолағына орын: журнал мен WhatsApp — тек иконка (атауы — тінтуір үстінде) */
+  html:not(.hfit) #jBtn span,html:not(.hfit) #waBtn span{display:none}
+  html:not(.hfit) #jBtn,html:not(.hfit) #waBtn{width:44px;padding:0;justify-content:center}
+}
+
+/* ---------- 12в. BioBot: ықшам жоғарғы бөлік → чатқа көбірек орын ---------- */
+@media (min-width:768px){
+  .zt{grid-template-columns:88px minmax(0,1fr);gap:12px;padding:12px 14px 10px;align-items:center}
+  .ava{width:88px;padding:4px;border-radius:20px}
+  .zi b{font-size:18px;line-height:1.2}
+  .zi .st{margin:3px 0 3px;padding:2px 9px;font-size:12px}
+  #status{font-size:11.5px;line-height:1.3;margin:0}
+  .syncSt{margin:0 0 4px;font-size:11px}
+  .olyb{min-height:34px;margin:4px 0 6px;font-size:13px;border-radius:11px}
+  .mode button{min-height:32px;font-size:12.5px}
+  #spk{width:36px;height:36px}
+  .msg{font-size:15px}
+}
+
+/* ---------- 12г. BioBot панелі: жабысқанда экран биіктігін толық пайдаланады ---------- */
+@media (min-width:1001px){
+  .panel{height:max(520px,calc(100dvh - 100px))}
+}
+
+/* ---------- 12д. Автоматты дауыс: хабарламалардағы «Тыңдау» батырмасы жоқ; дауыс тек 🔊 арқылы қосылып/өшіріледі ---------- */
+.msg .lsn{display:none!important}
+#spk{position:relative}
+#spk[aria-pressed=true]{background:var(--mint);color:var(--em);border-color:light-dark(rgba(8,118,90,.3),rgba(79,209,165,.35))}
+#spk[aria-pressed=false]{color:var(--mute)}
+#spk.on{box-shadow:0 0 0 4px var(--ring)}
+#spk.nudge{animation:dsNudge .9s ease-in-out 6;background:#F5B82E;color:#3b2600}
+@keyframes dsNudge{0%,100%{transform:scale(1)}50%{transform:scale(1.12)}}
+
+
+/* =====================================================================
+   BioFeedback AI — кері байланыс модулі (сол дизайн жүйесінде)
+   ===================================================================== */
+.fbBtn{display:inline-flex;align-items:center;gap:7px;min-height:44px;padding:8px 14px;border-radius:12px;background:var(--card);border:1px solid var(--line2);color:var(--ink);font-weight:650;white-space:nowrap}
+.fbBtn svg{width:19px;height:19px;color:#e0567a;flex:none}
+.fbBtn:hover{background:light-dark(#FFF1F5,#2a1820)}
+@media (max-width:767px){.fbBtn{width:44px;padding:0;justify-content:center}.fbBtn span{display:none}}
+@media (min-width:768px) and (max-width:1599px){html:not(.hfit) .fbBtn{width:44px;padding:0;justify-content:center}html:not(.hfit) .fbBtn span{display:none}}
+.fbj{min-height:36px;padding:4px 12px;border-radius:10px;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.28);color:#fff;font-weight:650;margin-inline-start:auto}
+.fbj:hover{background:rgba(255,255,255,.26)}
+
+.fbd{border:1px solid var(--line);border-radius:24px;padding:0;width:min(640px,94vw);max-height:90vh;background:var(--card);color:var(--ink);box-shadow:0 30px 80px -20px rgba(6,32,24,.45);overflow:hidden}
+.fbd[open]{display:flex;flex-direction:column}
+.fbd.wide{width:min(1180px,96vw);height:90vh}
+.fbd::backdrop{background:rgba(6,30,22,.45);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+.fbtop{display:flex;align-items:center;gap:12px;padding:18px 22px;background:var(--grad);color:#fff}
+.fbtop h2{font-family:var(--fh);font-size:22px;font-weight:800;letter-spacing:-.03em;color:#fff}
+.fbtop p{margin:2px 0 0;font-size:13px;opacity:.85}
+.fbx{margin-inline-start:auto;width:40px;height:40px;min-height:40px;padding:0;border-radius:50%;background:rgba(255,255,255,.16);border:0;color:#fff;font-size:16px}
+.fbbody{flex:1;overflow-y:auto;padding:20px 22px 24px;overscroll-behavior:contain}
+.fbacts{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.fbact{display:grid;grid-template-columns:auto 1fr;grid-template-rows:auto auto;gap:2px 12px;align-items:center;text-align:start;padding:16px;border-radius:18px;background:var(--card);border:1px solid var(--line);box-shadow:var(--sh);min-height:84px;transition:transform .2s var(--ease),box-shadow .2s var(--ease),border-color .2s}
+.fbact:hover{transform:translateY(-3px);box-shadow:var(--sh2);border-color:light-dark(rgba(8,118,90,.3),rgba(79,209,165,.35))}
+.fbic{grid-row:span 2;width:46px;height:46px;border-radius:14px;display:grid;place-items:center;font-size:22px;background:var(--mint)}
+.fbact b{font-family:var(--fh);font-size:15px;letter-spacing:-.01em}
+.fbact small{color:var(--mute);font-size:12.5px;line-height:1.35}
+.fbmine{display:flex;align-items:center;justify-content:space-between;width:100%;margin-top:14px;min-height:52px;padding:10px 16px;border-radius:16px;background:var(--sky);border:1px solid var(--line);font-weight:650}
+.fbmine b{min-width:28px;height:28px;border-radius:99px;display:grid;place-items:center;background:var(--grad);color:#fff;font-size:13px}
+.fbteach{display:block;margin:16px auto 0;min-height:36px;padding:4px 12px;background:none;border:0;color:var(--mute);font-size:13px;text-decoration:underline}
+.fbback{min-height:34px;padding:4px 12px;font-size:13px;border-radius:10px;margin-bottom:12px}
+.fbform{display:grid;gap:14px}
+.fbq{border:1px solid var(--line);border-radius:18px;padding:14px 16px;margin:0;background:light-dark(#FBFDFC,#111917)}
+.fbq legend{padding:0 6px;font-family:var(--fh);font-weight:700;font-size:15px;letter-spacing:-.01em}
+.fbq legend small{font-family:var(--fb);font-weight:500;color:var(--mute);font-size:12px}
+.fbchips{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
+.fbchips button{min-height:40px;padding:6px 14px;border-radius:99px;background:var(--card);border:1px solid var(--line2);font-weight:600;font-size:14px;display:inline-flex;align-items:center;gap:6px}
+.fbchips.big button{min-height:46px;padding:8px 16px}
+.fbchips button span{font-size:18px}
+.fbchips button[aria-pressed=true]{background:var(--grad);border-color:transparent;color:#fff;box-shadow:0 6px 14px -8px rgba(6,78,59,.7)}
+.fbform textarea,.fbform input[type=password],.fbopen textarea{width:100%;font:15px/1.5 var(--fb);color:var(--ink);background:light-dark(#F5F8F7,#0e1512);border:1px solid var(--line2);border-radius:14px;padding:10px 14px;resize:vertical}
+.fbform input[type=password]{min-height:48px;font-size:16px}
+.fbanon{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:16px;border:1px dashed var(--line2);cursor:pointer}
+.fbanon input{position:absolute;opacity:0;pointer-events:none}
+.fbanon .sw{flex:none;width:44px;height:26px;border-radius:99px;background:light-dark(#d5dfdb,#2a3632);position:relative;transition:background .2s}
+.fbanon .sw::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.25);transition:transform .2s var(--ease)}
+.fbanon input:checked+.sw{background:var(--em2)}
+.fbanon input:checked+.sw::after{transform:translateX(18px)}
+.fbanon input:focus-visible+.sw{box-shadow:0 0 0 4px var(--ring)}
+.fbanon b{display:block;font-size:14px}.fbanon small{display:block;color:var(--mute);font-size:12px;line-height:1.35}
+.fbsend{min-height:50px;font-size:16px;border-radius:14px}
+.fberr{margin:0;color:var(--bad);font-size:13px;min-height:1em}
+.fbh3{font-family:var(--fh);font-size:20px;font-weight:800;letter-spacing:-.02em;margin:0 0 8px}
+.fbh3 small{font-family:var(--fb);font-weight:500;color:var(--mute);font-size:14px}
+.fbp{margin:0;color:var(--mute);font-size:14px}
+.fbctx{margin:0;font-size:12.5px;color:var(--mute)}
+.fbnote{font-size:12.5px;color:var(--mute);margin:10px 0 0}
+.fbempty{color:var(--mute);text-align:center;padding:24px}.fbempty.sm{padding:6px 0;text-align:start;font-size:13px}
+.fbdone{text-align:center;padding:20px 8px}
+.fbok{font-size:56px;animation:dsIn .4s var(--ease)}
+.fbdone h3{font-family:var(--fh);font-size:24px;margin:8px 0}
+.fbdone p{color:var(--mute);max-width:420px;margin:0 auto 18px}
+.fbrow{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.fbopen .fbrow{justify-content:flex-start}
+.fblist{display:grid;gap:10px}
+.fbitem{border:1px solid var(--line);border-radius:16px;padding:12px 14px;background:var(--card);box-shadow:var(--sh)}
+.fbitem p{margin:6px 0 0;font-size:14px}
+.fbitem.is-new{border-left:4px solid #F5B82E}
+.fbmeta,.fbhead{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:12.5px;color:var(--mute)}
+.fbhead{width:100%;background:none;border:0;padding:0;min-height:0;text-align:start;cursor:pointer}
+.fbhead .who{color:var(--ink);font-weight:650}
+.fbhead time,.fbmeta time{margin-inline-start:auto}
+.fbtag{padding:2px 9px;border-radius:99px;font-weight:700;font-size:12px;background:var(--mint);color:var(--em)}
+.fbtag.t-idea{background:light-dark(#FFF4D6,#3a3016);color:light-dark(#8a5a00,#f5d27a)}
+.fbtag.t-bug{background:light-dark(#FDE8EC,#3a1d24);color:light-dark(#b4234a,#ff9fb4)}
+.fbtag.t-help{background:light-dark(#E7EEFF,#1c2540);color:light-dark(#2d4fb3,#a9bdfb)}
+.fbst{font-weight:650}
+.fbst.s-new{color:#c27c00}.fbst.s-done{color:var(--teal)}
+.fbrep{margin-top:10px;padding:10px 12px;border-radius:12px;background:var(--mint)}
+.fbrep b{font-size:13px}.fbrep p{margin:4px 0}.fbrep time{font-size:11.5px;color:var(--mute)}
+.fbprev{margin-top:6px;font-size:14px;color:var(--ink)}
+.fbitem.open .fbprev{display:none}
+.fbopen{margin-top:10px;display:grid;gap:10px}
+.fbopen ul{margin:0;padding-left:18px;display:grid;gap:4px;font-size:14px}
+.fblab{display:grid;gap:6px;font-size:13px;font-weight:650}
+.fblab small{color:var(--mute);font-weight:500}
+.fbnew{margin:0 0 12px;padding:10px 14px;border-radius:12px;background:light-dark(#FFF7E0,#33290f);color:light-dark(#7a5200,#f5d27a);font-weight:650;font-size:14px}
+.fbt-bar{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end;margin-bottom:16px}
+.fbt-bar .sel{flex:1 1 140px;max-width:180px}
+.fbt-btns{display:flex;gap:8px;margin-inline-start:auto;flex-wrap:wrap}
+.fbkpi{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:14px}
+.fbk{padding:14px;border-radius:16px;background:var(--card);border:1px solid var(--line);box-shadow:var(--sh);display:grid;gap:2px}
+.fbk span{font-size:12px;color:var(--mute);font-weight:650;text-transform:uppercase;letter-spacing:.02em}
+.fbk b{font-family:var(--fh);font-size:24px;font-weight:800;letter-spacing:-.02em;line-height:1.15}
+.fbk small{font-size:12px;color:var(--mute)}
+.fbk.good b{color:var(--teal)}.fbk.warn b{color:#d97706}
+.fbcharts{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px;margin-bottom:14px}
+.fbcard{padding:14px 16px;border-radius:18px;background:var(--card);border:1px solid var(--line);box-shadow:var(--sh)}
+.fbcard h4{font-family:var(--fh);font-size:14.5px;font-weight:700;margin:0 0 10px;letter-spacing:-.01em}
+.fbbars{display:grid;gap:7px}
+.fbbar{display:grid;grid-template-columns:minmax(110px,40%) 1fr auto;gap:8px;align-items:center;font-size:13px}
+.fbbar .l{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fbbar .tr{height:10px;border-radius:99px;background:light-dark(#EDF2F0,#1f2a26);overflow:hidden}
+.fbbar .tr i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#2dd4a0,#08765A);animation:fbGrow .8s var(--ease) both;transform-origin:left}
+.fbbar b{font-size:12.5px;color:var(--mute);font-weight:650;min-width:56px;text-align:end}
+@keyframes fbGrow{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+.fbcols{display:flex;align-items:flex-end;gap:4px;height:120px;padding-top:6px}
+.fbcols .c{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;gap:4px}
+.fbcols .c i{display:block;width:100%;max-width:28px;border-radius:6px 6px 3px 3px;background:linear-gradient(180deg,#2dd4a0,#08765A);animation:fbUp .8s var(--ease) both;transform-origin:bottom}
+.fbcols .c span{font-size:10.5px;color:var(--mute);height:12px}
+@keyframes fbUp{from{transform:scaleY(0)}to{transform:scaleY(1)}}
+.fbwords{display:flex;flex-wrap:wrap;gap:6px}
+.fbwords span{padding:4px 10px;border-radius:99px;font-size:calc(12px + 4px * var(--w));background:color-mix(in srgb,var(--mint) calc(40% + 60% * var(--w)),var(--card));color:var(--em);font-weight:600}
+.fbwords b{opacity:.6;font-weight:700}
+.fbai{padding:16px 18px;border-radius:20px;margin-bottom:16px;background:radial-gradient(120% 140% at 0% 0%,light-dark(#E6F8F0,#12322a),transparent 60%),var(--card);border:1px solid light-dark(rgba(8,118,90,.22),rgba(79,209,165,.25));box-shadow:var(--sh)}
+.fbai h4{font-family:var(--fh);font-size:17px;margin:0 0 8px}.fbai h4 small{font-family:var(--fb);font-weight:500;color:var(--mute);font-size:12.5px}
+.fbsum{margin:0 0 12px;font-size:15px}
+.fbaigrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}
+.fbaigrid h5,.fbweek h5{font-family:var(--fh);font-size:13.5px;margin:0 0 6px}
+.fbaigrid ul{margin:0;padding-left:18px;display:grid;gap:6px;font-size:13.5px}
+.fbweek{margin-top:12px;padding:12px 14px;border-radius:14px;background:var(--card);border:1px solid var(--line)}
+.fbweek p{margin:0;font-size:14px}
+.fbsk{height:16px;border-radius:8px;margin:8px 0;background:linear-gradient(100deg,var(--mint) 20%,light-dark(#f1fbf7,#183a30) 40%,var(--mint) 60%);background-size:220% 100%;animation:dsShimmer 1.3s linear infinite}
+.fbsk.s{width:60%}
+@media (max-width:767px){
+  .fbd,.fbd.wide{width:100vw;max-width:100vw;height:100dvh;max-height:100dvh;border-radius:0;margin:0}
+  .fbacts{grid-template-columns:1fr}
+  .fbtop{padding:14px 16px}.fbbody{padding:16px}
+  .fbt-bar .sel{max-width:none;flex:1 1 45%}
+  .fbt-btns{margin:0;width:100%}.fbt-btns button{flex:1}
+  .fbbar{grid-template-columns:minmax(90px,38%) 1fr auto}
+}
+@media (prefers-reduced-motion:reduce){.fbbar .tr i,.fbcols .c i,.fbok{animation:none}.fbact:hover{transform:none}}
+
+
+/* =====================================================================
+   BioProgress + BioTeacher (BioFeedback компоненттерін қайта қолданады)
+   ===================================================================== */
+.bpBtn{display:inline-flex;align-items:center;gap:6px;min-height:30px;padding:3px 12px;border-radius:99px;background:var(--grad);color:#fff;border:0;font:650 13px var(--fb);box-shadow:0 6px 14px -8px rgba(6,78,59,.7)}
+.bpBtn:hover{filter:brightness(1.06)}
+@media (max-width:767px){.bpBtn{font-size:12px;padding:3px 10px}}
+.bptabs{display:inline-flex;flex-wrap:wrap;gap:4px;padding:4px;border-radius:12px;background:light-dark(#EEF3F1,#0f1714);border:1px solid var(--line);margin-bottom:14px}
+.bptabs button{min-height:36px;padding:6px 14px;border:0;border-radius:9px;background:none;font-weight:650;color:var(--mute)}
+.bptabs button[aria-pressed=true]{background:var(--grad);color:#fff;box-shadow:0 4px 10px -6px rgba(6,78,59,.6)}
+.bpst{display:inline-flex;align-items:center;gap:4px;padding:2px 9px;border-radius:99px;font-size:12px;font-weight:700;white-space:nowrap}
+.bpst.s-done{background:var(--mint);color:var(--em)}
+.bpst.s-review{background:light-dark(#FFF4D6,#3a3016);color:light-dark(#8a5a00,#f5d27a)}
+.bpst.s-new{background:light-dark(#F0F3F2,#1a2420);color:var(--mute)}
+.bpbar{display:inline-block;width:100%;max-width:160px;height:8px;border-radius:99px;background:light-dark(#EDF2F0,#1f2a26);overflow:hidden;vertical-align:middle}
+.bpbar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#2dd4a0,#08765A);animation:fbGrow .8s var(--ease) both;transform-origin:left}
+.bpsecs{display:grid;gap:8px}
+.bpsec{border:1px solid var(--line);border-radius:16px;background:var(--card);box-shadow:var(--sh);overflow:hidden}
+.bpsec summary{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(80px,160px) 44px;gap:10px;align-items:center;padding:12px 14px;cursor:pointer;list-style:none}
+.bpsec summary::-webkit-details-marker{display:none}
+.bpsec summary b{font-family:var(--fh);font-size:14.5px;letter-spacing:-.01em}
+.bpsec[open] summary{border-bottom:1px solid var(--line);background:light-dark(#FBFDFC,#111917)}
+.bpm{font-size:12px;color:var(--mute);white-space:nowrap}
+.bpp{font-size:12.5px;font-weight:700;color:var(--ink);text-align:end}
+.bprows{display:grid}
+.bprow{display:grid;grid-template-columns:150px minmax(0,1fr) minmax(70px,140px) 44px minmax(0,150px) auto;gap:10px;align-items:center;padding:9px 14px;border-top:1px solid var(--line);font-size:14px}
+.bprow:first-child{border-top:0}
+.bpn{overflow:hidden;text-overflow:ellipsis}
+.bpx{font-size:12px;color:var(--mute)}
+.bpgo.sm{min-height:30px;padding:2px 12px;font-size:12.5px;border-radius:9px}
+.bprec{display:grid;gap:8px}
+.bprec .bpgo{display:grid;grid-template-columns:1fr auto;grid-template-rows:auto auto;gap:2px 10px;text-align:start;padding:10px 12px;border-radius:14px;background:light-dark(#FBFDFC,#111917);border:1px solid var(--line)}
+.bprec .bpgo b{font-family:var(--fh);font-size:14px}.bprec .bpgo small{color:var(--mute);font-size:12.5px;grid-column:1}
+.bprec .bpgo span{grid-row:span 2;grid-column:2;align-self:center;font-weight:700;color:var(--teal);font-size:13px}
+.bprec .bpgo:hover{border-color:var(--teal);background:var(--sky)}
+.bpai{margin-top:10px;min-height:36px;padding:4px 14px;border-radius:10px;font-size:13px;background:var(--mint);border:0;color:var(--em);font-weight:700}
+.bpaitxt{margin:10px 0 0;padding:10px 12px;border-radius:12px;background:var(--sky);font-size:14px}
+.bpl{margin:0;padding:0;list-style:none;display:grid;gap:8px}
+.bpl li{display:grid;gap:1px;padding:8px 10px;border-radius:12px;background:light-dark(#FBFDFC,#111917);border:1px solid var(--line)}
+.bpl b{font-size:14px}.bpl small{color:var(--mute);font-size:12.5px}
+.bptw{overflow-x:auto;border:1px solid var(--line);border-radius:16px;box-shadow:var(--sh)}
+.bpt{width:100%;border-collapse:collapse;font-size:14px;min-width:720px}
+.bpt th{position:sticky;top:0;text-align:start;padding:10px 12px;background:light-dark(#F0F6F3,#17221e);font:700 12.5px var(--fh);letter-spacing:.01em;color:var(--mute);border-bottom:1px solid var(--line)}
+.bpt td{padding:10px 12px;border-bottom:1px solid var(--line)}
+.bpt tr[data-k]{cursor:pointer}
+.bpt tbody tr:hover td{background:light-dark(#F7FBF9,#141e1a)}
+.bpt small{color:var(--mute)}
+.bpt .bpbar{max-width:80px}
+.fbh3 small{font-size:13px}
+.fbt-bar .sel input{font:600 15px var(--fb);color:var(--ink);background:var(--card);border:1px solid var(--line2);border-radius:12px;min-height:46px;padding:8px 12px;width:100%}
+@media (max-width:767px){
+  .bprow{grid-template-columns:auto minmax(0,1fr) 44px;grid-template-areas:"st n p" "bar bar go" "x x x"}
+  .bprow .bpst{grid-area:st}.bprow .bpn{grid-area:n}.bprow .bpp{grid-area:p}.bprow .bpbar{grid-area:bar;max-width:none}.bprow .bpx{grid-area:x}.bprow .bpgo{grid-area:go}
+  .bpsec summary{grid-template-columns:minmax(0,1fr) 44px;grid-template-areas:"t p" "m m" "b b"}
+  .bpsec summary b{grid-area:t}.bpsec summary .bpp{grid-area:p}.bpsec summary .bpm{grid-area:m}.bpsec summary .bpbar{grid-area:b;max-width:none}
+}
+
+/* ---------- 13. Қозғалысты азайту баптауы ---------- */
+@media (prefers-reduced-motion:reduce){
+  .tool:hover,.bcard:hover,.kc:hover,.quick button:hover,.olyb:hover{transform:none}
+  .empty:has(.typing)::before,.empty:has(.typing)::after{animation:none}
+}
+
+
+/* =====================================================================
+   Бейімделгіш header: батырмалар ешқашан бір-бірінің үстіне шықпайды.
+   JS (hfit) орын жетпесе, атауларды кезең-кезеңімен жасырып, тек иконка қалдырады.
+   ===================================================================== */
+@media (min-width:768px){
+  .bar1 .mid>*:not(.search),.bar1 .rt>*{flex-shrink:0}
+  .bar1 .search{min-width:0}
+  .bar1 .search input{min-width:0;text-overflow:ellipsis}
+  html.hfit .top.h1 #jBtn span,html.hfit .top.h1 #waBtn span,html.hfit .top.h1 .fbBtn span{display:none}
+  html.hfit .top.h1 #jBtn,html.hfit .top.h1 #waBtn,html.hfit .top.h1 .fbBtn{width:44px;padding:0;justify-content:center}
+  html.hfit .top.h2 #lesson{font-size:0;width:44px;padding:0}
+  html.hfit .top.h2 #lesson::first-letter{font-size:18px}
+  html.hfit .top.h3 .lvl>div{display:none}
+  html.hfit .top.h3 .lvl{padding:4px}
+}
 </style>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
  <defs>
@@ -957,14 +1495,14 @@ const tp=()=>T[S.topic]||{name:'Тақырып',g:S.grade};
 let xp=store.get('xp',0),streak;
 {const d=new Date(),k=d.getFullYear()+'-'+d.getMonth()+'-'+d.getDate(),y=new Date(d);y.setDate(d.getDate()-1);const yk=y.getFullYear()+'-'+y.getMonth()+'-'+y.getDate();const s=store.get('streak',{last:null,n:0});if(s.last!==k){s.n=s.last===yk?s.n+1:1;s.last=k;store.set('streak',s)}streak=s.n}
 const RANKS=['Зертханашы','Зерттеуші','Жас биолог','Ғалым','Академик'];
-function addXP(n){xp+=n;store.set('xp',xp);if(typeof jsync==='function'&&n)jsync();const lv=Math.floor(xp/100)+1;$('lvlN').textContent=lv;$('lvlT').textContent=lv+'-деңгей · '+RANKS[Math.min(lv-1,RANKS.length-1)];$('hxp').textContent=xp+' XP · '+streak+' күн серия';$('xpb').style.width=(xp%100)+'%'}
+function addXP(n){xp+=n;if(n)if(window.BioProgress)try{BioProgress.on('xp',{n})}catch(e){};store.set('xp',xp);if(typeof jsync==='function'&&n)jsync();const lv=Math.floor(xp/100)+1;$('lvlN').textContent=lv;$('lvlT').textContent=lv+'-деңгей · '+RANKS[Math.min(lv-1,RANKS.length-1)];$('hxp').textContent=xp+' XP · '+streak+' күн серия';$('xpb').style.width=(xp%100)+'%'}
 addXP(0);
 
 /* ---------- Character + chat ---------- */
 let moodT;
 const MOODL={idle:'Дайын',talk:'Сұрақ қоюда',think:'Ойлануда',happy:'Қуануда',oops:'Түзетуде'};
 function setM(m){$('hero').dataset.mood=m;$('moodL').dataset.m=m;$('moodL').lastChild.textContent=MOODL[m]||''}
-let reactT;function react(k){const a=$('ava');a.dataset.r='';void a.offsetWidth;a.dataset.r=k;clearTimeout(reactT);reactT=setTimeout(()=>{a.dataset.r=''},3800)}
+let reactT;function react(k){if(k==='ok'||k==='bad')if(window.BioProgress)try{BioProgress.on(k,{topic:S.topic,tool:S.tool})}catch(e){};const a=$('ava');a.dataset.r='';void a.offsetWidth;a.dataset.r=k;clearTimeout(reactT);reactT=setTimeout(()=>{a.dataset.r=''},3800)}
 function mood(m,ms){clearTimeout(moodT);setM(m);if(ms)moodT=setTimeout(()=>setM('idle'),ms)}
 function rich(el,text){el.textContent='';String(text).split(/\*\*(.+?)\*\*/g).forEach((p,i)=>{if(!p)return;if(i%2){const b=document.createElement('b');b.textContent=p;el.append(b)}else el.append(document.createTextNode(p))})}
 function msg(text,cls='bot'){if(cls!=='me'&&innerWidth<768&&!document.body.classList.contains('chat-open'))$('fab')?.classList.add('unread');const d=document.createElement('div');d.className='msg '+cls;const bd=document.createElement('span');bd.className='bd';rich(bd,text);d.append(bd);d.bd=bd;if(cls==='bot'||cls==='grade'){const lb=document.createElement('button');lb.type='button';lb.className='lsn';lb.textContent='🔊 Тыңдау';lb.setAttribute('aria-label','Хабарламаны дауыстап тыңдау');lb.onclick=e=>{e.stopPropagation();listen(bd.textContent,lb)};d.append(lb)}const t=document.createElement('time');t.textContent=time()+(cls==='me'?' ✓✓':'');d.append(t);$('log').append(d);$('log').scrollTop=1e9;return d}
@@ -974,14 +1512,15 @@ async function sayDelayed(text,m,ms){const t=typing();mood('think');await new Pr
 function quick(list){$('quick').innerHTML='';list.forEach(([l,fn])=>{const b=document.createElement('button');b.type='button';b.textContent=l;b.onclick=fn;$('quick').append(b)})}
 
 /* ---------- AI ---------- */
-const SYS=()=>'Сен BioMax AI платформасындағы '+(tp().g||S.grade)+'-сынып оқушыларына арналған биология мұғалімісің. Тек қазақ тілінде, ғылыми дұрыс, қарапайым әрі қысқа жаз. Қазақстанның жаңартылған оқу бағдарламасы деңгейінде түсіндір. Тақырып: «'+tp().name+'»'+(tp().code?' (оқу мақсаты '+tp().code+')':'')+'.'+(tp().brief?' Параграфтың негізгі мазмұны: '+tp().brief:'');
-async function aiJSON(task,o={}){if(!ai)throw{code:'none'};return await ai.json(SYS()+'\n\n'+task+'\nТек жарамды JSON қайтар, басқа мәтін жазба.',{...MODEL,...o})}
+const SYS=(t,g)=>{t=t||tp();return 'Сен BioMax AI платформасындағы '+(t.g||g||S.grade)+'-сынып оқушыларына арналған биология мұғалімісің. Тек қазақ тілінде, ғылыми дұрыс, қарапайым әрі қысқа жаз. Қазақстанның жаңартылған оқу бағдарламасы деңгейінде түсіндір. Тақырып: «'+t.name+'»'+(t.code?' (оқу мақсаты '+t.code+')':'')+'.'+(t.brief?' Параграфтың негізгі мазмұны: '+t.brief:'')};
+const jsonPrompt=(task,t,g)=>SYS(t,g)+'\n\n'+task+'\nТек жарамды JSON қайтар, басқа мәтін жазба.';
+async function aiJSON(task,o={}){if(!ai)throw{code:'none'};return await ai.json(jsonPrompt(task),{...MODEL,...o})}
 function noAI(){return '<div class="empty">Бұл тақырыпты жасау үшін ЖИ қажет, бірақ ол бұл көріністе қолжетімсіз. Жылдам тақырыптардың бірін таңда — олардың дайын мазмұны бар.</div>'}
 
 /* ---------- Exam (live Claude, Socratic) ---------- */
 let ex=null;const N=3;let timers=[];const later=(f,ms)=>{timers.push(setTimeout(f,ms))};
 const gradeWord=a=>a>=9?'Өте жақсы':a>=7?'Жақсы':a>=5?'Қанағаттанарлық':'Тағы жаттығайық';
-const EXAM_RULES=()=>'Сен — Зерек, BioMax AI платформасының ақ халатты мейірімді жас зерттеушісісің. Оқушымен ауызша емтихан өткізіп жатырсың, барлығы '+N+' сұрақ. Сұрақтар тақырып бойынша, '+(tp().g||S.grade)+'-сынып деңгейінде, бір-бірін қайталамайды, жеңілден қиынға қарай.\nЕрежелер:\n- Жауаптың негізгі ойы дұрыс болса: verdict="correct", қысқа шынайы мақтау, score 0–10 (толықтығы мен дәлдігіне қарай).\n- Жауап қате, толық емес немесе «білмеймін» болса және осы сұраққа берілген кеңес саны 2-ден аз болса: verdict="hint". Дұрыс жауапты АЙТПА. Бір жетелеуші сұрақ қой немесе ойын дұрыс бағытқа бұратын нақты кеңес бер (мысалмен, салыстырумен). score=null.\n- Кеңес саны 2-ге жеткен соң да жауап дұрыс болмаса: verdict="reveal", дұрыс жауапты 1–2 сөйлеммен жұмсақ түсіндір, score 0–4.\n- reply — мессенджердегідей қысқа: 1–2 қысқа сөйлем, тек қазақша, жылы әрі нақты; негізгі терминді **қалың** етіп белгіле (екі жұлдызшамен), 1 орынды эмодзи қос. Ұзақ абзац жазба.\n- options — оқушы басып жібере алатын 3 қысқа жауап нұсқасы (әрқайсысы 2–6 сөз): біреуі дұрыс, екеуі сенімді естілетін қате, ретін араластыр. verdict hint болса — ағымдағы сұраққа, correct не reveal болса — next_question-ға арналған; сұрақ қалмаса бос тізім.\n- verdict "correct" немесе "reveal" болса және бұл соңғы сұрақ болмаса, next_question ішіне келесі сұрақты жаз; соңғы сұрақ болса, бос жол. Келесі сұрақты reply ішіне қоспа.';
+const EXAM_RULES=()=>'Сен — BioBot, BioMax AI платформасының мейірімді робот-зертханашы көмекшісі. Оқушымен ауызша емтихан өткізіп жатырсың, барлығы '+N+' сұрақ. Сұрақтар тақырып бойынша, '+(tp().g||S.grade)+'-сынып деңгейінде, бір-бірін қайталамайды, жеңілден қиынға қарай.\nЕрежелер:\n- Жауаптың негізгі ойы дұрыс болса: verdict="correct", қысқа шынайы мақтау, score 0–10 (толықтығы мен дәлдігіне қарай).\n- Жауап қате, толық емес немесе «білмеймін» болса және осы сұраққа берілген кеңес саны 2-ден аз болса: verdict="hint". Дұрыс жауапты АЙТПА. Бір жетелеуші сұрақ қой немесе ойын дұрыс бағытқа бұратын нақты кеңес бер (мысалмен, салыстырумен). score=null.\n- Кеңес саны 2-ге жеткен соң да жауап дұрыс болмаса: verdict="reveal", дұрыс жауапты 1–2 сөйлеммен жұмсақ түсіндір, score 0–4.\n- reply — мессенджердегідей қысқа: 1–2 қысқа сөйлем, тек қазақша, жылы әрі нақты; негізгі терминді **қалың** етіп белгіле (екі жұлдызшамен), 1 орынды эмодзи қос. Ұзақ абзац жазба.\n- options — оқушы басып жібере алатын 3 қысқа жауап нұсқасы (әрқайсысы 2–6 сөз): біреуі дұрыс, екеуі сенімді естілетін қате, ретін араластыр. verdict hint болса — ағымдағы сұраққа, correct не reveal болса — next_question-ға арналған; сұрақ қалмаса бос тізім.\n- verdict "correct" немесе "reveal" болса және бұл соңғы сұрақ болмаса, next_question ішіне келесі сұрақты жаз; соңғы сұрақ болса, бос жол. Келесі сұрақты reply ішіне қоспа.';
 function chipExam(){msg('Емтихан бастайық 📝','me');$('quick').innerHTML='';startExam()}
 function optChips(opts,extra){const o=(Array.isArray(opts)?opts:[]).map(String).filter(Boolean).slice(0,3);quick(o.map(x=>[x,()=>answer(x)]).concat(extra||[['Білмеймін 🤔',()=>answer('Білмеймін')]]))}
 async function startExam(){
@@ -994,20 +1533,20 @@ async function startExam(){
   ex={live:true,i:0,h:0,q:String(r.question),opts:r.options,log:[],scores:[]};askLive();
  }catch(e){t.remove();say('ЖИ серверіне қосыла алмадым 😕 Сәлден кейін қайта көр.','oops')}
 }
-function askLive(){ex.log.push('Зерек (сұрақ): '+ex.q);say((ex.i+1)+'/'+N+'-сұрақ: '+ex.q,'talk');optChips(ex.opts)}
+function askLive(){ex.log.push('BioBot (сұрақ): '+ex.q);say((ex.i+1)+'/'+N+'-сұрақ: '+ex.q,'talk');optChips(ex.opts)}
 async function examTurn(ans){
  ex.log.push('Оқушы: '+ans);const t=typing();mood('think');let r;
  try{r=await aiJSON(EXAM_RULES()+'\n\nСұрақ нөмірі: '+(ex.i+1)+'/'+N+(ex.i+1===N?' (бұл соңғы сұрақ)':'')+'.\nОсы сұраққа берілген кеңестер саны: '+ex.h+'.\nОсы сұрақ бойынша диалог:\n'+ex.log.join('\n')+'\n\nОқушының соңғы жауабын бағала. Формат: {"verdict":"correct|hint|reveal","score":8,"reply":"...","next_question":"...","options":["..","..",".."]}',{cache:false})}
  catch(e){t.remove();ex.log.pop();say(e&&e.code==='rate_limited'?'Сәл күте тұр ⏳ Жауабыңды қайта жібер.':'Байланыс үзілді 😕 Жауабыңды қайта жібер.','oops');return}
  t.remove();let v=String(r.verdict||'');
- if(v==='hint'&&ex.h<2){ex.h++;ex.log.push('Зерек (кеңес): '+r.reply);react('bad');say(String(r.reply),'think',2600);optChips(r.options,[['Тағы бір кеңес 💡',()=>answer('Түсінбедім, тағы көмектесші')]]);return}
+ if(v==='hint'&&ex.h<2){ex.h++;ex.log.push('BioBot (кеңес): '+r.reply);react('bad');say(String(r.reply),'think',2600);optChips(r.options,[['Тағы бір кеңес 💡',()=>answer('Түсінбедім, тағы көмектесші')]]);return}
  const sc=Math.max(0,Math.min(10,Math.round(+r.score||0)));ex.scores.push(sc);addXP(sc);mark('zerek',7);
  react(v==='correct'?'ok':'bad');say(String(r.reply)+'\nБаға: '+sc+'/10',v==='correct'?'happy':'think',2600);
  ex.i++;ex.h=0;ex.log=[];
  if(ex.i<N&&r.next_question){ex.q=String(r.next_question);ex.opts=r.options;later(askLive,1500)}else later(finishExam,1500);
 }
-function finishExam(){const sc=ex.scores,avg=sc.reduce((a,b)=>a+b,0)/(sc.length||1),g=gradeWord(avg);jexam(g+' ('+avg.toFixed(1)+'/10)');
- mood(avg>=7?'happy':'talk',3000);msg('Баға: '+g+'\nОрташа балл: '+avg.toFixed(1)+' / 10','grade').append(waResult('Зерек AI емтиханы — '+g+', орташа балл '+avg.toFixed(1)+'/10'));voice('Қорытынды баға: '+g+'. Орташа балл '+avg.toFixed(1)+'.');if(avg>=9)addXP(20);ex.i=N;ex.done=true;
+function finishExam(){const sc=ex.scores,avg=sc.reduce((a,b)=>a+b,0)/(sc.length||1),g=gradeWord(avg);if(window.BioProgress)try{BioProgress.on('exam',{topic:S.topic,avg,n:sc.length})}catch(e){};jexam(g+' ('+avg.toFixed(1)+'/10)');
+ mood(avg>=7?'happy':'talk',3000);msg('Баға: '+g+'\nОрташа балл: '+avg.toFixed(1)+' / 10','grade').append(waResult('BioBot емтиханы — '+g+', орташа балл '+avg.toFixed(1)+'/10'));voice('Қорытынды баға: '+g+'. Орташа балл '+avg.toFixed(1)+'.');if(avg>=9)addXP(20);ex.i=N;ex.done=true;
  quick([['Қайта тапсыру 🔁',chipExam],['Сұрақ қойғым келеді 💬',()=>{msg('Сұрақ қойғым келеді','me');setMode('tutor');say('Жарайды! Сұрағыңды жаз немесе айт 🙂','happy')}]])}
 
 /* offline fallback (no Claude in this view) */
@@ -1017,7 +1556,7 @@ function startOffline(){
 function askOff(){const q=ex.qs[ex.i];say((ex.i+1)+'/'+ex.qs.length+'-сұрақ: '+q[0],'talk');const others=ex.qs.filter(x=>x!==q).map(x=>x[2]);optChips(shuf([q[2]].concat(others)).map(x=>x.length>60?x.slice(0,57)+'…':x).sort(()=>0))}
 function offTurn(ans){const q=ex.qs[ex.i],a=ans.toLowerCase(),ok=q[2].toLowerCase().startsWith(a.replace(/…$/,''))||q[1].every(g=>g.some(k=>a.includes(k)));if(ok){ex.score++;addXP(10)}
  react(ok?'ok':'bad');mark('zerek',7);say(ok?'Дұрыс! ✅ '+q[2]:'Толық емес 🤔 Дұрыс жауап: **'+q[2]+'**',ok?'happy':'think',2600);ex.i++;
- if(ex.i<ex.qs.length)later(askOff,1300);else later(()=>{const s=ex.score,n=ex.qs.length;jexam(s+'/'+n+' дұрыс');msg('Баға: '+(s===n?'Өте жақсы':s>=n-1?'Жақсы':'Қанағаттанарлық')+'\n'+s+' / '+n+' дұрыс','grade').append(waResult('Зерек AI емтиханы — '+s+'/'+n+' дұрыс жауап'));ex.done=true;quick([['Қайта тапсыру 🔁',chipExam]])},1400)}
+ if(ex.i<ex.qs.length)later(askOff,1300);else later(()=>{const s=ex.score,n=ex.qs.length;jexam(s+'/'+n+' дұрыс');msg('Баға: '+(s===n?'Өте жақсы':s>=n-1?'Жақсы':'Қанағаттанарлық')+'\n'+s+' / '+n+' дұрыс','grade').append(waResult('BioBot емтиханы — '+s+'/'+n+' дұрыс жауап'));ex.done=true;quick([['Қайта тапсыру 🔁',chipExam]])},1400)}
 async function answer(text){
  msg(text,'me');$('quick').innerHTML='';
  if(S.olymp)return olympTurn(text);
@@ -1030,14 +1569,67 @@ const hist=[];
 function setMode(m){S.mode=m;$('mExam').setAttribute('aria-pressed',m==='exam');$('mTutor').setAttribute('aria-pressed',m==='tutor');hush();
  if(m==='exam'&&!(ex&&!ex.done))quick([['Емтихан бастау 📝',chipExam]]);if(m==='tutor')greetChips()}
 function greetChips(){quick([['Емтихан бастау 📝',chipExam],['Тақырыпты түсіндірші 📖',()=>answer('Осы тақырыпты қысқа түсіндірші')],['Негізгі терминдер 🔑',()=>answer('Осы тақырыптың негізгі терминдерін айтшы')]])}
-function greet(){const t=tp();say('Сәлем! Мен Зерекпін. Бүгінгі тақырыбымыз — «'+(t.num?t.num+'. ':'')+t.name+'». Саған қандай көмегім қажет?','happy',2600);greetChips()}
+/* Сәлемдесу бір сессияда тек бір рет; кейін тақырып ауысса — «Сәлем»-сіз, дыбыссыз қысқа жол */
+function greet(){const t=tp(),name='«'+(t.num?t.num+'. ':'')+t.name+'»';let first=true;try{first=!sessionStorage.getItem('bz:greeted');sessionStorage.setItem('bz:greeted','1')}catch(e){}
+ if(first)say('Сәлем! Мен BioBot-пын, сенің жеке био-зертханашы көмекшіңмін. Бүгінгі тақырыбымыз — '+name+'. Саған қандай көмегім қажет?','happy',2600);
+ else{const d=msg('','bot');rich(d.bd,'📘 Тақырып: **'+name.slice(1,-1)+'**');}
+ greetChips()}
+
+/* ===== «Ақылды жауап базасы» =====
+   1-деңгей: оқулық базасы (осы құрылғыда, ЖИ-сіз) → 2-деңгей: серверлік «Сұрақ→Жауап» кэші → 3-деңгей: Gemini.
+   Қалыпқа келтіру ережесі серверлікпен (api/_qa.js) бірдей. */
+const QSTOP=new Set(('мен сен ол біз сіз олар маған саған оған бізге бар жоқ және мен де да та те ма ме ба бе па пе ше ғой қой ше екен еді ғана тек '
+  + 'жайлы туралы айтшы айтып айт түсіндірші түсіндір түсіндіріп түсіндіріңіз беріңізші берші бер шы ші шы ия иә жоқ рахмет сәлем бетін бет '
+  + 'маған берші керек болады болып бола бол деп деген дегеніміз дегенді дейміз дейді деседі ше өтінем өтінемін қысқаша қысқа толық мағынасы мәні '
+  + 'білгім келеді келед білу білесің білесіз сұрақ сұрағым осы бұл сол ол оның мұның').split(/\s+/));
+const INTENT = [
+  [/(неге|не үшін|себебі|себеп|неліктен)/, '#why'],
+  [/(қалай|қандай жолмен)/, '#how'],
+  [/(қайда|қай жерде)/, '#where'],
+  [/(қашан)/, '#when'],
+  [/(айырмашылы|айырмашыл|ерекшелі|салыстыр|ұқсастығ)/, '#diff'],
+  [/(мысал)/, '#ex'],
+  [/(қандай|қай)/, '#which'],
+  [/(деген не|дегеніміз не|дегеніміз|деген|(^|\s)не(\s|$)|нені|нелер|неде)/, '#what'],
+];
+const qnorm=s=>String(s||'').toLowerCase().replace(/ё/g,'е').replace(/[«»"'“”„`.,!?…:;()\[\]{}\-–—\/\\*_~#№%+=<>|]/g,' ').replace(/\s+/g,' ').trim();
+function qkey(q){const n=qnorm(q);let intent='';for(const [re,tag] of INTENT)if(re.test(n)){intent=tag;break}
+ const toks=[...new Set(n.split(' ').filter(w=>w.length>=3&&!QSTOP.has(w)&&!/^(неге|қалай|қайда|қашан|қандай|деген|дегеніміз|себебі|неліктен|мысал|айырмашылығы|айырмашылық|қай|жерде|неде|келтірші|келтір|келтіріңіз)$/.test(w)).map(w=>w.length>5?w.slice(0,5):w))].sort();return {intent,toks,n}}
+const qjac=(a,b)=>{const B=new Set(b);let i=0;a.forEach(x=>{if(B.has(x))i++});const u=new Set([...a,...b]).size;return u?i/u:0};
+function bookUnits(){const t=tp(),U=[];
+ (t.qs||[]).forEach(x=>U.push({q:x[0],a:x[2]}));
+ const lf=x=>String(x||'').replace(/^(\S)/,c=>/^[А-ЯӘҒҚҢӨҰҮҺІЁ][а-яәғқңөұүһіё]/.test(String(x))?c.toLowerCase():c);
+ (t.kon||[]).forEach(([h,x])=>U.push({h,a:'**'+h+'** — '+lf(x)}));
+ const g=S.gen[S.topic+'|konspekt']||genCacheGet(S.topic+'|konspekt');if(g&&Array.isArray(g.points))g.points.forEach(p=>p&&p.h&&U.push({h:p.h,a:'**'+p.h+'** — '+lf(p.t)}));
+ if(t.brief)String(t.brief).split(/(?<=[.!?])\s+/).forEach(x=>x.length>25&&U.push({a:x.trim(),brief:1}));
+ return U}
+const isExplain=text=>{const K=qkey(text);return /(тақырып|параграф|сабақ)/.test(K.n)&&/(түсіндір|айт|қысқа|не туралы|мазмұн)/.test(K.n)&&!K.toks.some(x=>!/^(тақыр|парағ|параг|сабақ|осы|бүгін)/.test(x))};
+function bookAnswer(text){const t=tp();if(!t||t.custom)return null;const K=qkey(text),n=K.n;
+ /* «тақырыпты қысқа түсіндір» — параграф түйіні + негізгі ұғымдар */
+ if(/(тақырып|параграф|сабақ)/.test(n)&&/(түсіндір|айт|қысқа|не туралы|мазмұн)/.test(n)&&!K.toks.some(x=>!/^(тақыр|парағ|параг|сабақ|осы|бүгін|бүгін)/.test(x))){
+  const kon=(t.kon||[]).slice(0,3).map(([h,x])=>'• **'+h+'** — '+x).join('\n'),br=String(t.brief||''),rich=/ — |\.\s+\S/.test(br);
+  if(!kon&&!rich)return null;return [rich?br:'',kon].filter(Boolean).join('\n\n')}
+ if(!K.toks.length)return null;let best=null,bs=0;
+ for(const u of bookUnits()){let sc=0;
+  if(u.q){const k=qkey(u.q);if(!K.intent||!k.intent||k.intent===K.intent){sc=qjac(K.toks,k.toks);if(sc<.6)sc=0}}
+  else if(u.h){const hs=qkey(u.h).toks,cov=K.toks.filter(x=>hs.includes(x)).length;if(cov===K.toks.length&&hs.length<=K.toks.length+1&&['','#what','#which'].includes(K.intent))sc=.9}
+  else if(K.toks.length>=2&&['','#what','#which','#where'].includes(K.intent)){const ws=qkey(u.a).toks;
+   const def=new RegExp('('+K.toks.join('|')+')[а-яәғқңөұүһі]*\\s*(—|-|деп|дегеніміз)','i').test(qnorm(u.a).replace(/ - /g,' — ')+' '+u.a.toLowerCase());
+   if(K.toks.every(x=>ws.includes(x))&&ws.length>=K.toks.length+4&&(K.intent!=='#what'||def))sc=.7}
+  if(sc>bs){bs=sc;best=u}}
+ return best?best.a:null}
 async function tutor(text){
  if(S.mode!=='tutor'){S.mode='tutor';$('mExam').setAttribute('aria-pressed','false');$('mTutor').setAttribute('aria-pressed','true')}
+ const more=/(толығырақ|түсінбедім|тереңірек|кеңірек)/i.test(text);
+ if(!more){let b=null;try{b=bookAnswer(text)}catch(e){}
+  if(b){const t=tp(),src='📗 Оқулықтан'+(t.num?' · '+t.num:'')+(t.page?', '+t.page+'-бет':'');hist.push({role:'user',content:text},{role:'assistant',content:b});
+   const d=msg('','bot');rich(d.bd,b+'\n\n'+src);d.classList.add('book');$('log').scrollTop=1e9;voice(b.replace(/^• /gm,''));mood('happy',1500);addXP(1);mark('zerek',3);
+   quick([['Толығырақ түсіндірші 🤖',()=>answer('Толығырақ түсіндірші: '+text)],['Мысал келтірші 💡',()=>answer('Өмірден тағы бір мысал келтірші')],['Емтихан бастау 📝',()=>chipExam()]]);return}}
  await aiReady();if(!ai){say('ЖИ-тьютор қазір қолжетімсіз 😕 «Емтихан бастау» батырмасымен дайын сұрақтарға жауап беріп көр.','oops');quick([['Емтихан бастау 📝',chipExam]]);return}
  hist.push({role:'user',content:text});
- const msgs=hist.map((m,i)=>i===0?{role:'user',content:'Сен — Зерек, ақ халатты мейірімді жас зерттеуші. '+SYS()+'\nМессенджердегідей жауап бер: тек 2–3 қысқа, түсінікті сөйлем, ұзақ абзац пен тізім жазба. Негізгі терминдерді **қалың** етіп белгіле (екі жұлдызшамен), 1–2 орынды эмодзи қос, қажет болса өмірден қысқа мысал келтір. Үй тапсырмасын толық орындап берме.\n\nОқушы: '+m.content}:m);
+ const msgs=hist.map((m,i)=>i===0?{role:'user',content:'Сен — BioBot, BioMax AI платформасының мейірімді робот-зертханашы көмекшісісің. '+SYS()+'\nМессенджердегідей жауап бер: тек 2–3 қысқа, түсінікті сөйлем, ұзақ абзац пен тізім жазба. Негізгі терминдерді **қалың** етіп белгіле (екі жұлдызшамен), 1–2 орынды эмодзи қос, қажет болса өмірден қысқа мысал келтір. Үй тапсырмасын толық орындап берме. Сәлемдеспе — жауапты «Сәлем» сөзімен бастама, бірден мәселеге көш.\n\nОқушы: '+m.content}:m);
  const t=typing();mood('think');let d=null;
- try{const r=await ai(msgs,{...MODEL,cache:false,onText:({text})=>{if(!d){t.remove();mood('talk');d=msg('','bot')}rich(d.bd,text);$('log').scrollTop=1e9}});
+ try{const r=await ai(msgs,{...MODEL,cache:false,qa:more?undefined:{t:S.topic,q:isExplain(text)?'тақырып түйіні түсіндірме':text},onText:({text})=>{if(!d){t.remove();mood('talk');d=msg('','bot')}rich(d.bd,text);$('log').scrollTop=1e9}});
   if(!d){t.remove();d=msg('','bot')}rich(d.bd,r.text);voice(r.text);hist.push({role:'assistant',content:r.text});mood('happy',1800);addXP(2);mark('zerek',5);quick([['Түсінікті ✅',()=>answer('Түсінікті, рахмет!')],['Мысал келтірші 💡',()=>answer('Өмірден тағы бір мысал келтірші')],['Емтихан бастау 📝',()=>chipExam()]])}
  catch(e){t.remove();hist.pop();say(e&&e.code==='rate_limited'?'Сәл күте тұр, сұрақ тым көп болды.':'Қазір жауап бере алмадым. Қайта көр.','oops')}
 }
@@ -1131,8 +1723,8 @@ const W={
   const t=tp();setHead('Тірек конспект','Ең маңызды ұғымдар бір бетте',[['ЖИ-мен жаңарту',()=>gen('konspekt',true)]]);
   if(!t.kon)return gen('konspekt');
   renderKon(t.kon,t.blanks)},
- reels(){const t=tp();setHead('Видео-сабақ','YouTube видеолары және Зеректің 60 секундтық слайд-сабағы',[['Слайдты қайта ойнату',()=>W.reels()],['ЖИ-мен слайд жаңарту',()=>reelsAI(true)]]);
-  $('wsBody').innerHTML=videoHTML()+'<h3 class="sub3">Зеректің 60 секундтық слайд-сабағы</h3><div id="reelBox"></div>';bindVideo();
+ reels(){const t=tp();setHead('Видео-сабақ','YouTube видеолары және BioBot-тың 60 секундтық слайд-сабағы',[['Слайдты қайта ойнату',()=>W.reels()],['ЖИ-мен слайд жаңарту',()=>reelsAI(true)]]);
+  $('wsBody').innerHTML=videoHTML()+'<h3 class="sub3">BioBot-тың 60 секундтық слайд-сабағы</h3><div id="reelBox"></div>';bindVideo();
   if(t.reels&&!S.gen[S.topic+'|reels'])playReel(t.reels);else reelsAI(false)},
  model3d(){setHead('🧊 3D Модель','Модельді тышқанмен не саусақпен айналдыр, үлкейт; бөлігін бас — анықтамасы шығады',[]);
   $('wsBody').innerHTML='<div class="m3"><div class="m3ctl"><label class="sel"><span>Модель</span><select id="m3sel">'+M3_LIST.map(([k,n])=>`<option value="${k}">${n}</option>`).join('')+'</select></label><button type="button" id="m3rot" aria-pressed="true">⟳ 360° айналу</button><button type="button" id="m3reset">Бастапқы көрініс</button></div><div class="m3grid"><div class="m3view" id="m3view"><div class="empty">3D модель жүктелуде…</div></div><div class="part" id="m3info"><h3>Бөлікті таңда</h3><p class="note">Модельдегі кез келген бөлікті бас — анықтамасы осында шығады.</p></div></div></div>';
@@ -1145,17 +1737,17 @@ const W={
   if(t.games&&!S.gen[S.topic+'|games'])renderGames(t.games);else gamesAI(false)},
  mnemo(){const t=tp();setHead('Мнемоника','Қазақы бейнелер мен тақпақ арқылы оңай есте сақта',[['ЖИ-мен жаңарту',()=>gen('mnemo',true)]]);
   if(!t.mn)return gen('mnemo');renderMn(t.mn,true)},
- case(){const t=tp();setHead('Био-Кейс (Зертхана)','Өмірлік жағдаятты талдап, жауабыңды жаз. Зерек 10 балдық шкаламен бағалайды',[['ЖИ-мен жаңа кейс',()=>gen('case',true)]]);
+ case(){const t=tp();setHead('Био-Кейс (Зертхана)','Өмірлік жағдаятты талдап, жауабыңды жаз. BioBot 10 балдық шкаламен бағалайды',[['ЖИ-мен жаңа кейс',()=>gen('case',true)]]);
   if(!t.cs)return gen('case');renderCase(t.cs)},
- tutor(){setHead('ЖИ-Тьютор (Емтихан)','Зерекпен оң жақтағы панельде сөйлес: емтихан тапсыр немесе кез келген сұрақ қой',[]);
-  const Q=[['Емтихан бастау','Зерек 3 сұрақ қояды, 10 балдық баға','exam'],['Қарапайым тілмен түсіндірші','Тақырыпты 7–8 сынып деңгейінде','q'],['Өмірден мысал келтірші','Күнделікті өмірдегі байланыс','q'],['Неге бұл маңызды?','Денсаулық пен табиғат үшін мәні','q'],['Емтиханда не сұралуы мүмкін?','Ең жиі кездесетін сұрақтар','q'],['Жиі жіберілетін қателер','Оқушылар нені шатастырады','q']];
+ tutor(){setHead('ЖИ-Тьютор (Емтихан)','BioBot-пен оң жақтағы панельде сөйлес: емтихан тапсыр немесе кез келген сұрақ қой',[]);
+  const Q=[['Емтихан бастау','BioBot 3 сұрақ қояды, 10 балдық баға','exam'],['Қарапайым тілмен түсіндірші','Тақырыпты 7–8 сынып деңгейінде','q'],['Өмірден мысал келтірші','Күнделікті өмірдегі байланыс','q'],['Неге бұл маңызды?','Денсаулық пен табиғат үшін мәні','q'],['Емтиханда не сұралуы мүмкін?','Ең жиі кездесетін сұрақтар','q'],['Жиі жіберілетін қателер','Оқушылар нені шатастырады','q']];
   $('wsBody').innerHTML='<div class="kgrid">'+Q.map(([h,d,k],i)=>`<button class="kc${k==='exam'?' ex':''}" data-i="${i}"><h3>${esc(h)}</h3><p>${esc(d)}</p></button>`).join('')+'</div>';
   $('wsBody').querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>{const [h,,k]=Q[+b.dataset.i];if(k==='exam')return chipExam();answer(h)});
  }
 };
-async function reelsAI(force){const box=$('reelBox');if(!box)return W.reels();const topic=S.topic;box.innerHTML='<div class="empty">Зерек слайдтарды дайындап жатыр…</div>';await aiReady();if(!ai){box.innerHTML=tp().reels?'':noAI();if(tp().reels)playReel(tp().reels);return}
+async function reelsAI(force){const box=$('reelBox');if(!box)return W.reels();const topic=S.topic;box.innerHTML='<div class="empty">BioBot слайдтарды дайындап жатыр…</div>';await aiReady();if(!ai){box.innerHTML=tp().reels?'':noAI();if(tp().reels)playReel(tp().reels);return}
  try{const r=await fetchGen('reels',force);if(S.topic===topic&&S.tool==='reels')playReel(r.slides.map(x=>[x.title,x.text]))}catch(e){if($('reelBox'))$('reelBox').innerHTML='<div class="empty">Слайдтарды жасау мүмкін болмады.</div>'}}
-async function gamesAI(force){const topic=S.topic;$('wsBody').innerHTML='<div class="empty"><div class="typing" style="display:inline-block"><span></span><span></span><span></span></div><p>Зерек ойын тапсырмаларын дайындап жатыр…</p></div>';mood('think');await aiReady();
+async function gamesAI(force){const topic=S.topic;$('wsBody').innerHTML='<div class="empty"><div class="typing" style="display:inline-block"><span></span><span></span><span></span></div><p>BioBot ойын тапсырмаларын дайындап жатыр…</p></div>';mood('think');await aiReady();
  if(!ai){if(tp().games)return renderGames(tp().games);$('wsBody').innerHTML=noAI();return}
  try{const r=await fetchGen('games',force);if(S.topic===topic&&S.tool==='games'){const g=normGames(r);if(g.pairs.length<3||g.tf.length<4||!g.odd.length)throw 0;renderGames(g);mood('happy',1500)}}catch(e){if(S.tool==='games')$('wsBody').innerHTML='<div class="empty">Ойын тапсырмаларын жасау мүмкін болмады. Қайталап көр.</div>'}}
 function setHead(t,p,btns){$('wsT').textContent=t;$('wsP').textContent=p+' · '+tp().name;$('wsB').innerHTML='';btns.forEach(([l,fn])=>{const b=document.createElement('button');b.textContent=l;b.onclick=fn;$('wsB').append(b)})}
@@ -1167,7 +1759,7 @@ function renderKon(kon,blanks){
 let reelT;
 function playReel(sl){
  clearInterval(reelT);let i=0,start=Date.now();const D=4200;
- ($('reelBox')||$('wsBody')).innerHTML=`<div class="rwrap"><div class="reel" id="reel" tabindex="0" role="button" aria-label="Келесі слайд"><span class="blob" style="width:220px;height:220px;background:#8ef0b8;top:-60px;right:-70px"></span><span class="blob" style="width:160px;height:160px;background:#f2a93b;bottom:40px;left:-60px"></span><div class="pg">${sl.map(()=>'<i><b></b></i>').join('')}</div><div class="in"><div class="big" id="rbig"></div><div class="cap" id="rcap"></div></div><div class="foot"><span>BioMax AI</span><span id="rn"></span></div></div><div><h3 style="font-size:20px;margin-bottom:8px">Қалай қолданамын?</h3><p>Слайдты басып, келесісіне өт. Соңында Зерек чатта бір сұрақ қояды.</p><p class="note">Ролик ${sl.length} слайдтан тұрады, әрқайсысы шамамен 4 секунд.</p></div></div>`;
+ ($('reelBox')||$('wsBody')).innerHTML=`<div class="rwrap"><div class="reel" id="reel" tabindex="0" role="button" aria-label="Келесі слайд"><span class="blob" style="width:220px;height:220px;background:#8ef0b8;top:-60px;right:-70px"></span><span class="blob" style="width:160px;height:160px;background:#f2a93b;bottom:40px;left:-60px"></span><div class="pg">${sl.map(()=>'<i><b></b></i>').join('')}</div><div class="in"><div class="big" id="rbig"></div><div class="cap" id="rcap"></div></div><div class="foot"><span>BioMax AI</span><span id="rn"></span></div></div><div><h3 style="font-size:20px;margin-bottom:8px">Қалай қолданамын?</h3><p>Слайдты басып, келесісіне өт. Соңында BioBot чатта бір сұрақ қояды.</p><p class="note">Ролик ${sl.length} слайдтан тұрады, әрқайсысы шамамен 4 секунд.</p></div></div>`;
  const bars=[...document.querySelectorAll('.reel .pg b')];
  const show=()=>{$('rbig').textContent=sl[i][0];$('rcap').textContent=sl[i][1];$('rn').textContent=(i+1)+' / '+sl.length;bars.forEach((b,j)=>b.style.width=j<i?'100%':'0');start=Date.now()};
  const next=()=>{if(i<sl.length-1){i++;show()}else{clearInterval(reelT);bars.forEach(b=>b.style.width='100%');mark('reels')}};
@@ -1179,9 +1771,9 @@ function renderMn(m,trusted){
  $('mph').textContent=m.ph;$('mtip').textContent=m.tip;
 }
 function renderCase(c){
- const no=new Date();$('wsBody').innerHTML='<div class="case"><div class="fh">Зертханалық талдау бланкісі<span>№ '+(no.getMonth()+1)+'-'+no.getDate()+' · '+no.toLocaleDateString('kk-KZ')+'</span></div><div class="row"><b>Жағдаят</b><div id="cst"></div></div><div class="row"><b>Тапсырма</b><div id="cq" style="font-weight:600"></div></div><div class="row"><b>Оқушы талдауы</b><div><textarea id="cans" placeholder="Байқауың, гипотезаң және қорытындың…"></textarea><div style="margin-top:10px"><button class="pri" id="cgo">Зерекке тексерту</button></div></div></div><div class="row"><b>Зеректің бағасы</b><div id="cres"><span class="note">Талдауды жібергеннен кейін осында шығады.</span></div></div></div>';
+ const no=new Date();$('wsBody').innerHTML='<div class="case"><div class="fh">Зертханалық талдау бланкісі<span>№ '+(no.getMonth()+1)+'-'+no.getDate()+' · '+no.toLocaleDateString('kk-KZ')+'</span></div><div class="row"><b>Жағдаят</b><div id="cst"></div></div><div class="row"><b>Тапсырма</b><div id="cq" style="font-weight:600"></div></div><div class="row"><b>Оқушы талдауы</b><div><textarea id="cans" placeholder="Байқауың, гипотезаң және қорытындың…"></textarea><div style="margin-top:10px"><button class="pri" id="cgo">BioBot-қа тексерту</button></div></div></div><div class="row"><b>BioBot-тың бағасы</b><div id="cres"><span class="note">Талдауды жібергеннен кейін осында шығады.</span></div></div></div>';
  $('cst').textContent=c.story;$('cq').textContent=c.q;
- $('cgo').onclick=async()=>{const a=$('cans').value.trim();if(!a)return;$('cres').innerHTML='<div class="res">Зерек тексеріп жатыр…</div>';mood('think');
+ $('cgo').onclick=async()=>{const a=$('cans').value.trim();if(!a)return;$('cres').innerHTML='<div class="res">BioBot тексеріп жатыр…</div>';mood('think');
   let sc,fb;
   if(ai){try{const r=await aiJSON('Кейс: '+c.story+'\nСұрақ: '+c.q+'\nҮлгі жауап: '+c.ideal+'\nОқушы жауабы: «'+a+'»\nОқушы жауабын 0–10 балмен бағала және 2–3 сөйлеммен кері байланыс бер (нені дұрыс айтты, нені қосу керек). Формат: {"score":7,"feedback":"..."}');sc=Math.max(0,Math.min(10,Math.round(+r.score||0)));fb=String(r.feedback||'')}catch(e){}}
   if(sc==null){const k=c.key||[];const hit=k.filter(g=>g.some(w=>a.toLowerCase().includes(w))).length;sc=k.length?Math.round(hit/k.length*10):5;fb='Үлгі жауап: '+c.ideal}
@@ -1202,22 +1794,30 @@ const FIELD={scheme:'scheme',konspekt:'kon',reels:'reels',mnemo:'mn',case:'cs',g
 const needsAI=t=>!(tp()[FIELD[t]]||(t==='scheme'&&tp().board));const pend={};
 function genStatus(){const need=Object.keys(FIELD).filter(needsAI);const ready=need.filter(t=>S.gen[S.topic+'|'+t]).length;
  $('gst').textContent=need.length&&ai?'ЖИ модульдері: '+ready+' / '+need.length+' дайын':'';}
+/* ЖИ модульдері: құрылғыда сақталады (қайта жүктегенде қайта сұралмайды), серверде бүкіл сыныпқа ортақ кэш,
+   ал Google шегіне жетпеу үшін сұраулар кезекпен (бір-бірден) жіберіледі */
+let GENQ=Promise.resolve();
+function genCacheGet(key){const c=store.get('gen',{});return c[key]||null}
+function genCacheSet(key,v){const c=store.get('gen',{});c[key]=v;const ks=Object.keys(c);if(ks.length>40)delete c[ks[0]];store.set('gen',c)}
 function fetchGen(tool,force){const key=S.topic+'|'+tool;
+ if(!force&&!S.gen[key]){const c=genCacheGet(key);if(c)S.gen[key]=c}
  if(!force&&S.gen[key])return Promise.resolve(S.gen[key]);if(!force&&pend[key])return pend[key];
- const p=aiJSON(PROMPTS[tool][0],force?{cache:false}:{}).then(r=>{S.gen[key]=r;delete pend[key];genStatus();return r},e=>{delete pend[key];genStatus();throw e});
+ const run=()=>aiJSON(PROMPTS[tool][0],force?{cache:false,shared:true,refresh:true}:{shared:true});
+ const p=(GENQ=GENQ.catch(()=>{}).then(run)).then(r=>{S.gen[key]=r;genCacheSet(key,r);delete pend[key];genStatus();return r},e=>{delete pend[key];genStatus();throw e});
  pend[key]=p;return p}
 async function gen(tool,force){
  const topic=S.topic,key=topic+'|'+tool,render=PROMPTS[tool][1];
  if(S.gen[key]&&!force)return render(S.gen[key]);
- $('wsBody').innerHTML='<div class="empty"><div class="typing" style="display:inline-block"><span></span><span></span><span></span></div><p>Зерек «'+esc(tp().name)+'» тақырыбы бойынша дайындап жатыр…</p></div>';mood('think');
+ $('wsBody').innerHTML='<div class="empty"><div class="typing" style="display:inline-block"><span></span><span></span><span></span></div><p>BioBot «'+esc(tp().name)+'» тақырыбы бойынша дайындап жатыр…</p></div>';mood('think');
  await aiReady();if(!ai){$('wsBody').innerHTML=noAI();return}
  try{const r=await fetchGen(tool,force);if(S.tool===tool&&S.topic===topic){render(r);mood('happy',1500)}}
  catch(e){if(S.tool===tool&&S.topic===topic){$('wsBody').innerHTML='<div class="empty">Жасау мүмкін болмады. «ЖИ-мен жаңарту» батырмасын басып, қайталап көр.</div>';mood('oops',1500)}}
 }
+/* Бұрын барлық 6 модуль фонда бірден жасалатын — бұл Google тегін шегін тез таусады.
+   Енді модуль тек оқушы оны ашқанда жасалады; дайыны құрылғыдан/ортақ кэштен бірден алынады. */
 async function genAll(){
- const topic=S.topic;await aiReady();if(!ai||topic!==S.topic)return;genStatus();
- const order=Object.keys(FIELD).filter(needsAI).sort((a,b)=>(b===S.tool)-(a===S.tool));
- for(const t of order){if(topic!==S.topic)return;try{await fetchGen(t)}catch(e){}}
+ const topic=S.topic;await aiReady();if(!ai||topic!==S.topic)return;
+ Object.keys(FIELD).forEach(t=>{const k=topic+'|'+t;if(!S.gen[k]){const c=genCacheGet(k);if(c)S.gen[k]=c}});genStatus();
 }
 
 /* ---------- Navigation ---------- */
@@ -1273,10 +1873,10 @@ function snap(){window.claude?.hot?.snapshot?.(()=>({grade:S.grade,topic:S.topic
 function setLesson(on){hush();document.body.classList.toggle('lesson',on);$('lesson').setAttribute('aria-pressed',on);$('lesson').textContent=on?'✕ Сабақ режимінен шығу':'📺 Сабақ режимі';store.set('lesson',on);requestAnimationFrame(fit)}
 $('lesson').addEventListener('click',()=>{const on=!document.body.classList.contains('lesson');setLesson(on);
  try{if(on&&!document.fullscreenElement&&document.documentElement.requestFullscreen)document.documentElement.requestFullscreen().catch(()=>{});else if(!on&&document.fullscreenElement)document.exitFullscreen().catch(()=>{})}catch(e){}});
-if(store.get('lesson',false)&&innerWidth>=768)setLesson(true);
+/* сабақ режимі скрипт соңында қалпына келтіріледі */
 /* ---------- Mobile: teacher tools + floating Zerek ---------- */
 $('teachT').onclick=()=>{const on=!document.body.classList.contains('tools');document.body.classList.toggle('tools',on);$('teachT').setAttribute('aria-expanded',on);if(on)$('sq').focus()};
-function openChat(on){if(innerWidth>=768&&on!==false)return;document.body.classList.toggle('chat-open',on);$('fab').setAttribute('aria-expanded',on);$('fab').setAttribute('aria-label',on?'Зерек AI чатын жабу':'Зерек AI чатын ашу');$('fab').querySelector('.fi').textContent=on?'✕':'💬';$('fab').querySelector('.fl').textContent=on?'Жабу':'Зерек AI';if(on){$('fab').classList.remove('unread');requestAnimationFrame(()=>{$('log').scrollTop=1e9})}}
+function openChat(on){if(innerWidth>=768&&on!==false)return;document.body.classList.toggle('chat-open',on);$('fab').setAttribute('aria-expanded',on);$('fab').setAttribute('aria-label',on?'BioBot чатын жабу':'BioBot чатын ашу');$('fab').querySelector('.fi').textContent=on?'✕':'💬';$('fab').querySelector('.fl').textContent=on?'Жабу':'BioBot';if(on){$('fab').classList.remove('unread');requestAnimationFrame(()=>{$('log').scrollTop=1e9})}}
 $('fab').onclick=()=>openChat(!document.body.classList.contains('chat-open'));
 $('pclose').onclick=()=>openChat(false);
 addEventListener('keydown',e=>{if(e.key==='Escape'&&document.body.classList.contains('chat-open')&&!document.querySelector('.duel')){openChat(false)}});
@@ -1306,33 +1906,76 @@ function pickVoice(){if(!VOICES.length)loadVoices();const kk=VOICES.filter(x=>St
  return kk.find(x=>/natural|neural|online|enhanced|premium|siri/i.test(x.name))||kk.find(x=>x.localService)||kk[0]}
 /* Екі деңгейлі қазақ дыбыстауы: 1) құрылғының kk дауысы; 2) iOS немесе kk дауысы жоқ құрылғыда — платформаның бұлттық дауысы (тек қазақ тілін растаса). Басқа тіл ешқашан қолданылмайды. */
 const isIOS=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
-function chunks(t,max=180){const out=[];String(t).replace(/§\s*/g,'параграф ').split(/(?<=[^\d\s][.!?…;:])\s+/).forEach(sn=>{sn=sn.trim();if(!sn)return;while(sn.length>max){let k=sn.lastIndexOf(' ',max);if(k<40)k=max;out.push(sn.slice(0,k));sn=sn.slice(k).trim()}if(sn)out.push(sn)});return out}
+function chunks(t,max=180){const out=[];String(t).replace(/§\s*/g,'параграф ').split(/(?<=[^\d\s][.!?…])\s+/).forEach(sn=>{sn=sn.trim();if(!sn)return;while(sn.length>max){let k=sn.lastIndexOf(' ',max);if(k<40)k=max;out.push(sn.slice(0,k));sn=sn.slice(k).trim()}if(sn)out.push(sn)});return out}
 let LB=null;
 function lbState(st){if(!LB)return;LB.dataset.st=st;LB.textContent=st==='load'?'⏳ Жүктелуде...':st==='play'?'⏹️ Тоқтату':st==='na'?'🔇 Қазақ дауысы жоқ':'🔊 Тыңдау';if(st==='idle'||st==='na'){const b=LB;if(st==='na')setTimeout(()=>{if(b.dataset.st==='na'){b.dataset.st='idle';b.textContent='🔊 Тыңдау'}},2500);if(st==='idle')LB=null}}
 function sysSpeak(text,now){const ss=window.speechSynthesis,v=ss&&pickVoice();if(!v)return false;const parts=chunks(text);if(!parts.length)return true;
- if(now)ss.cancel();parts.forEach((p,i)=>{const u=new SpeechSynthesisUtterance(p);u.voice=v;u.lang=v.lang||'kk-KZ';u.pitch=1;u.rate=.96;u.volume=1;
+ if(now)ss.cancel();parts.forEach((p,i)=>{const u=new SpeechSynthesisUtterance(p);u.voice=v;u.lang=v.lang||'kk-KZ';u.pitch=BB_VOICE.pitch;u.rate=BB_VOICE.rate;u.volume=1;u.onboundary=()=>eqPulse();
   if(i===0)u.onstart=()=>{mood('talk');lbState('play')};if(i===parts.length-1){u.onend=()=>{if(!ss.speaking)mood('idle');lbState('idle')}}u.onerror=()=>{mood('idle');lbState('idle')};ss.speak(u)});try{ss.resume()}catch(e){}return true}
-/* 2-деңгей: бұлттық қазақ нейро-дауысы (/api/tts → Azure kk-KZ). Бір Audio элементі қайта қолданылады — iPhone-да да кезекпен ойнайды. */
-let CLOUD=false;(window.BIOMAX_HEALTH||Promise.resolve({})).then(h=>{CLOUD=!!h.tts});
-const AEL=new Audio();AEL.preload='auto';let AQ=[];
-const ttsURL=p=>(window.BIOMAX_API_BASE||'/api')+'/tts?text='+encodeURIComponent(p);
-function stopAudio(){AQ=[];try{AEL.pause();AEL.removeAttribute('src');AEL.load()}catch(e){}}
-function playNext(){const p=AQ.shift();if(p==null){mood('idle');lbState('idle');return}
- lbState('load');AEL.src=ttsURL(p);const pr=AEL.play();if(pr&&pr.catch)pr.catch(()=>{AQ=[];mood('idle');lbState('idle')});
- if(AQ[0]){const n=new Audio();n.preload='auto';n.src=ttsURL(AQ[0])}}
-AEL.onplaying=()=>{mood('talk');lbState('play')};AEL.onended=()=>playNext();AEL.onerror=()=>{if(AEL.getAttribute('src')){AQ=[];mood('idle');lbState('idle')}};
-function cloudSpeak(text,now){if(!CLOUD)return false;const parts=chunks(text);if(!parts.length)return true;
- if(now)stopAudio();const busy=!AEL.paused||AQ.length;AQ.push(...parts);if(now||!busy)playNext();return true}
+/* 2-деңгей: бұлттық қазақ дауысы (/api/tts). Мәтін бөліктері fetch арқылы алдын ала жүктеледі (бір уақытта ≤2),
+   қате болса бір рет қайталанады, болмаса келесі бөлікке өтеді — «Жүктелуде» күйінде тұрып қалмайды. */
+/* Барлық құрылғыда бір дауыс: бұлттық дауыс бар болса — iPhone, Android, компьютер бәрі соны қолданады */
+var CLOUD=false,CLOUD_FIRST=false;(window.BIOMAX_HEALTH||Promise.resolve({})).then(h=>{CLOUD=!!h.tts;CLOUD_FIRST=!!h.tts});
+/* BioBot дауысының ортақ деңгейі (жүйелік дауыс қолданылғанда да осы) */
+const BB_VOICE={rate:.95,pitch:1.05};
+var AEL=new Audio();AEL.preload='auto';AEL.setAttribute('playsinline','');var AQ=[],AGEN=0,APLAY=false;
+/* ---- Web Audio: робот «бип» сигналы және дауыс ырғағымен жүретін эквалайзер ---- */
+var ACX=null,AN=null,AFREQ=null,EQRAF=0;
+function audioCtx(){try{if(!ACX){const C=window.AudioContext||window.webkitAudioContext;if(C)ACX=new C()}if(ACX&&ACX.state==='suspended')ACX.resume().catch(()=>{})}catch(e){}return ACX}
+function beep(){const c=audioCtx();if(!c)return;try{const t=c.currentTime+.01,g=c.createGain(),o=c.createOscillator();o.type='sine';
+ o.frequency.setValueAtTime(740,t);o.frequency.exponentialRampToValueAtTime(1180,t+.09);o.frequency.setValueAtTime(980,t+.12);o.frequency.exponentialRampToValueAtTime(1480,t+.2);
+ g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.07,t+.02);g.gain.setValueAtTime(.07,t+.09);g.gain.linearRampToValueAtTime(.015,t+.11);g.gain.linearRampToValueAtTime(.06,t+.13);g.gain.exponentialRampToValueAtTime(.0001,t+.26);
+ o.connect(g);g.connect(c.destination);o.start(t);o.stop(t+.28)}catch(e){}}
+const BARS=()=>[...document.querySelectorAll('#hero .bar')];
+function setBars(vals){BARS().forEach((b,i)=>{b.style.transform='scaleY('+(vals[i]??.22).toFixed(2)+')'})}
+function clearBars(){$('hero').removeAttribute('data-live');BARS().forEach(b=>{b.style.transform=''})}
+/* жүйелік дауыс: әр сөз басталғанда эквалайзер «секіреді» */
+let eqT=0;function eqPulse(){const h=$('hero');h.setAttribute('data-live','1');setBars(BARS().map((_,i)=>.35+Math.random()*.85));clearTimeout(eqT);eqT=setTimeout(()=>setBars(BARS().map(()=>.3)),170)}
+/* бұлттық дауыс: AnalyserNode арқылы нақты дыбыс деңгейі (iPhone-да дыбыс бұзылмауы үшін тек компьютер/Android-та) */
+function attachAnalyser(){if(AN||isIOS)return!!AN;const c=audioCtx();if(!c||c.state!=='running')return false;
+ try{const src=c.createMediaElementSource(AEL);AN=c.createAnalyser();AN.fftSize=64;AN.smoothingTimeConstant=.6;src.connect(AN);AN.connect(c.destination);AFREQ=new Uint8Array(AN.frequencyBinCount)}catch(e){AN=null}return!!AN}
+function eqLoop(){cancelAnimationFrame(EQRAF);if(!AN||!APLAY){clearBars();return}$('hero').setAttribute('data-live','1');AN.getByteFrequencyData(AFREQ);
+ const n=BARS().length,vals=[];for(let i=0;i<n;i++){const k=1+Math.floor(i*(AFREQ.length*.6)/n);vals.push(.22+Math.min(1,AFREQ[k]/200)*1.0)}setBars(vals);EQRAF=requestAnimationFrame(eqLoop)}
+
+var AUNLOCK=false;function unlockAudio(){audioCtx();if(AUNLOCK)return;AUNLOCK=true;try{AEL.src='data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQAAAAA=';const p=AEL.play();if(p&&p.then)p.then(()=>{AEL.pause()}).catch(()=>{AUNLOCK=false})}catch(e){AUNLOCK=false}
+ try{if(window.speechSynthesis){const u=new SpeechSynthesisUtterance(' ');u.volume=0;speechSynthesis.speak(u)}}catch(e){}}
+/* iPhone дыбысқа тек «touchend/click» кезінде рұқсат береді */
+['touchend','click','keydown'].forEach(ev=>addEventListener(ev,unlockAudio,{capture:true,passive:true}));
+const ttsURL=p=>(window.BIOMAX_API_BASE||'/api')+'/speak?v=2&text='+encodeURIComponent(p);
+/* бұлттық дауыс квотасы бітсе (429) — 5 минут сұрамай, бірден құрылғы дауысына көшеміз */
+var TTS_COOL=0;
+async function ttsBlob(p,gen){for(let i=0;i<2;i++){if(gen!==AGEN||Date.now()<TTS_COOL)return null;try{const ac=new AbortController(),to=setTimeout(()=>ac.abort(),i?15000:20000);const r=await fetch(ttsURL(p),{signal:ac.signal}).finally(()=>clearTimeout(to));if(r.status===429){TTS_COOL=Date.now()+300000;console.warn('[BioBot] бұлттық дауыс квотасы бітті — құрылғы дауысы');return null}if(r.ok){const b=await r.blob();if(b.size>200)return URL.createObjectURL(b)}}catch(e){}if(i===0)await new Promise(r=>setTimeout(r,700))}return null}
+function cloudChunks(t){const all=chunks(t,140),out=[];all.forEach((c,i)=>{if(i===0&&c.length>90){const m=c.slice(0,90).match(/^(.{30,}[,;:—–])\s/);if(m){out.push(m[1]);out.push(c.slice(m[1].length).trim());return}}out.push(c)});return out.filter(Boolean)}
+function stopAudio(){if(!AEL)return;AGEN++;AQ=[];APLAY=false;try{clearBars()}catch(e){}try{AEL.pause();AEL.removeAttribute('src');AEL.load()}catch(e){}}
+function pump(gen){if(gen!==AGEN||APLAY)return;const it=AQ[0];if(!it){clearBars();mood('idle');lbState('idle');return}
+ if(!it.url){lbState('load');if(!it.p)load(it,gen);it.p.then(()=>pump(gen));AQ.slice(1,3).forEach(x=>{if(!x.p)load(x,gen)});return}
+ AQ.shift();if(it.url==='fail'){console.warn('[BioBot] дауыс бөлігі жүктелмеді:',it.text);if(fallbackSys(it.text,gen))return;pump(gen);return}
+ APLAY=true;AEL.src=it.url;AEL.onended=AEL.onerror=()=>{try{URL.revokeObjectURL(it.url)}catch(e){}APLAY=false;pump(gen)};
+ const pr=AEL.play();if(pr&&pr.catch)pr.catch(e=>{APLAY=false;if(e&&e.name==='NotAllowedError'){AQ=[];mood('idle');lbState('idle');hintListen()}else pump(gen)});
+ mood('talk');lbState('play');if(attachAnalyser())eqLoop();AQ.slice(0,3).forEach(x=>{if(!x.p)load(x,gen)})}
+/* бұлттық бөлік жүктелмесе — сол бөлікті құрылғының өз қазақ дауысымен айтамыз (үнсіз қалғаннан жақсы) */
+function fallbackSys(text,gen){const ss=window.speechSynthesis,v=ss&&pickVoice();if(!v)return false;APLAY=true;const u=new SpeechSynthesisUtterance(text);u.voice=v;u.lang=v.lang||'kk-KZ';u.pitch=BB_VOICE.pitch;u.rate=BB_VOICE.rate;
+ u.onboundary=()=>eqPulse();u.onend=u.onerror=()=>{APLAY=false;pump(gen)};mood('talk');lbState('play');ss.speak(u);return true}
+function load(it,gen){it.p=ttsBlob(it.text,gen).then(u=>{it.url=u||'fail'})}
+function cloudSpeak(text,now){if(!CLOUD)return false;const parts=cloudChunks(text);if(!parts.length)return true;
+ if(now)stopAudio();const gen=AGEN;parts.forEach(t=>AQ.push({text:t}));AQ.slice(0,3).forEach(x=>{if(!x.p)load(x,gen)});pump(gen);return true}
+/* Браузер автоматты дыбысқа рұқсат бермесе — соңғы хабарламаның «Тыңдау» батырмасын жыпылықтатамыз */
+function hintListen(){const b=$('spk');if(b){b.classList.add('nudge');setTimeout(()=>b.classList.remove('nudge'),6000)}}
 function speakKK(text,now){const t=clean(text);if(!t)return false;
- const order=[sysSpeak,cloudSpeak];
+ const order=CLOUD_FIRST?[cloudSpeak,sysSpeak]:[sysSpeak,cloudSpeak];
  for(const f of order){try{if(f(t,now))return true}catch(e){}}return false}
-function voice(text){if(!voiceOn||!touched||!text)return;speakKK(text,false)}
+/* BioBot әр жауабын өзі оқиды. Браузер дыбысқа тек алғашқы басудан кейін рұқсат береді —
+   оған дейінгі хабарлама (мысалы, сәлемдесу) кезекке қойылып, алғашқы басқанда айтылады. */
+let pendingVoice='';
+function busySpeaking(){try{return APLAY||AQ.length>0||(window.speechSynthesis&&speechSynthesis.speaking)}catch(e){return false}}
+function voice(text){if(!voiceOn||!text)return;if(!touched){pendingVoice=text;return}if(!busySpeaking())beep();speakKK(text,false)}
+['pointerup','touchend','keydown'].forEach(ev=>addEventListener(ev,()=>{if(!pendingVoice)return;const t=pendingVoice;pendingVoice='';setTimeout(()=>{touched=true;if(voiceOn&&!busySpeaking()){beep();speakKK(t,false)}},60)},{capture:true}));
 function listen(text,btn){touched=true;
  if(btn&&LB===btn&&(btn.dataset.st==='play'||btn.dataset.st==='load')){hush();lbState('idle');return}
  hush();if(LB&&LB!==btn){const o=LB;LB=null;o.dataset.st='idle';o.textContent='🔊 Тыңдау'}
- LB=btn||null;lbState('load');if(!speakKK(text,true))lbState('na')}
+ LB=btn||null;lbState('load');beep();setTimeout(()=>{if(LB===(btn||null)&&!speakKK(text,true))lbState('na')},280)}
 function hush(){stopAudio();try{tts&&tts.stop().catch(()=>{})}catch(e){}try{window.speechSynthesis&&speechSynthesis.cancel()}catch(e){}}
-$('spk').addEventListener('click',()=>{voiceOn=!voiceOn;store.set('voice',voiceOn);setVoiceBtn();if(!voiceOn)hush();else{touched=true;const last=[...document.querySelectorAll('#log .msg.bot:not(.typing)')].pop();if(last&&last.bd)voice(last.bd.textContent)}});
+$('spk').addEventListener('click',()=>{pendingVoice='';voiceOn=!voiceOn;store.set('voice',voiceOn);setVoiceBtn();if(!voiceOn)hush();else{touched=true;const last=[...document.querySelectorAll('#log .msg.bot:not(.typing)')].pop();if(last&&last.bd)voice(last.bd.textContent)}});
 window.claude?.use?.('tts').then(async t=>{if(!t)return;
  /* Claude дауысы тек қазақ тілін (kk) нақты қолдаса ғана қолданылады; әйтпесе құрылғының kk-KZ дауысы */
  let L=null;try{L=await t.languages?.()}catch(e){}
@@ -1350,8 +1993,8 @@ window.claude?.use?.('dictation').then(d=>{
  d.onPartial(({text})=>{$('cin').value=(base+text).trim()});
  d.onFinal(({text})=>{base=base+text;$('cin').value=base.trim()});
  d.onState(({state,reason})=>{const on=state==='listening'||state==='starting';$('mic').classList.toggle('live',on);
-  $('status').textContent=state==='listening'?'тыңдап тұр… сөйлей бер':state==='starting'?'микрофон ашылып жатыр…':(ai?'онлайн · ЖИ арқылы ойлайды':'онлайн · ЖИ-зерттеуші');
-  if(state==='listening'){mood('think');vtip('Сөйлеп болған соң микрофонды қайта бас — жауап өзі жіберіледі.')}
+  $('status').textContent=state==='listening'?'тыңдап тұр… сөйлей бер':state==='starting'?'микрофон ашылып жатыр…':state==='processing'?'сөзіңді танып жатыр…':(ai?'онлайн · ЖИ арқылы ойлайды':'онлайн · ЖИ-зерттеуші');
+  if(state==='listening'){mood('think');vtip(dict&&dict.server?'Сөйле — тоқтағаныңда жауап өзі жіберіледі (не микрофонды қайта бас).':'Сөйлеп болған соң микрофонды қайта бас — жауап өзі жіберіледі.')}
   if(state==='idle'){vtip('');const v=base.trim();base='';if(v){$('cin').value='';answer(v)}}});
 }).catch(()=>{});
 $('mic').addEventListener('click',()=>{
@@ -1494,7 +2137,7 @@ $('bclose').onclick=()=>$('bmod').close();$('bmod').addEventListener('click',e=>
 const MW={scheme:15,konspekt:10,reels:10,mnemo:10,case:15,games:20,zerek:20};
 function mget(){return store.get('mast-'+S.topic,{})}
 function mshow(){const m=mget();let p=0;for(const k in MW)p+=Math.min(MW[k],m[k]||0);p=Math.min(100,Math.round(p));$('mastB').style.width=p+'%';$('mastP').textContent=p+'%';$('mast').classList.toggle('full',p>=100);return p}
-function mark(k,amt){const m=mget(),before=mshow();m[k]=Math.min(MW[k],(m[k]||0)+(amt==null?MW[k]:amt));store.set('mast-'+S.topic,m);const p=mshow();if(p>=100&&before<100)react('ok');if(typeof jsync==='function')jsync()}
+function mark(k,amt){const m=mget(),before=mshow();m[k]=Math.min(MW[k],(m[k]||0)+(amt==null?MW[k]:amt));store.set('mast-'+S.topic,m);const p=mshow();if(window.BioProgress)try{BioProgress.on('mark',{topic:S.topic,k,p})}catch(e){};if(p>=100&&before<100)react('ok');if(typeof jsync==='function')jsync()}
 
 /* ---------- ⚔️ Командалық Дуэль ---------- */
 function duelQs(g){const P=g.pairs.filter(p=>p[0]&&p[1]);if(P.length<3)return [];
@@ -1535,7 +2178,7 @@ function duelStart(Q){hush();
 }
 
 /* ---------- ⭐ Олимпиада сұрағы ---------- */
-const OLY_RULES=()=>'Сен — Зерек, олимпиадаға дайындайтын жаттықтырушысың. '+SYS()+'\nОлимпиада сұрағы оқулықтағы анықтаманы қайталамайды: ол логикалық болжауды, тәжірибе нәтижесін түсіндіруді, екі құбылысты салыстыруды немесе бірнеше фактордың өзара әсерін талдауды талап етеді, бірақ '+(tp().g||S.grade)+'-сынып білімімен шешуге болады. Барлық жауап мәтіні — мессенджердегідей қысқа (2–4 сөйлем), тек қазақша, негізгі терминдер **қалың**, 1 эмодзи.';
+const OLY_RULES=()=>'Сен — BioBot, олимпиадаға дайындайтын жаттықтырушысың. '+SYS()+'\nОлимпиада сұрағы оқулықтағы анықтаманы қайталамайды: ол логикалық болжауды, тәжірибе нәтижесін түсіндіруді, екі құбылысты салыстыруды немесе бірнеше фактордың өзара әсерін талдауды талап етеді, бірақ '+(tp().g||S.grade)+'-сынып білімімен шешуге болады. Барлық жауап мәтіні — мессенджердегідей қысқа (2–4 сөйлем), тек қазақша, негізгі терминдер **қалың**, 1 эмодзи.';
 async function olymp(){
  hush();msg('⭐ Олимпиада сұрағын бересіз бе?','me');$('quick').innerHTML='';
  const topic=S.topic,t=typing();mood('think');await aiReady();
@@ -1552,9 +2195,9 @@ async function olympTurn(text){
  const o=S.olymp;o.log.push('Оқушы: '+text);const t=typing();mood('think');let r;
  try{r=await aiJSON(OLY_RULES()+'\n\nОлимпиада сұрағы: «'+o.q+'».\nШешімнің негізгі қадамдары: '+o.ideas.join('; ')+'.\nКеңес: '+o.hint+'\nОсыған дейінгі әрекеттер саны: '+o.tries+'.\nДиалог:\n'+o.log.join('\n')+'\n\nОқушының соңғы жауабындағы логикалық дәлелдеуді бағала. Негізгі қадамдардың басым бөлігі дұрыс дәлелденсе — verdict="solved". Ішінара дұрыс не кеңес сұраса және әрекеттер саны 2-ден аз болса — verdict="partial": дайын жауапты айтпай, жетіспейтін қадамға бағыттайтын бір кеңес бер. Әйтпесе verdict="closed": толық шешімді қысқа түсіндір. reply ішінде оқушы дәлелін бағалап, толықтыр. Формат: {"verdict":"solved|partial|closed","score":8,"reply":"..."}',{cache:false,modelTier:'complex'})}
  catch(e){t.remove();o.log.pop();say('Байланыс үзілді 😕 Жауабыңды қайта жібер.','oops');return}
- t.remove();const v=String(r.verdict||'');o.log.push('Зерек: '+r.reply);
+ t.remove();const v=String(r.verdict||'');o.log.push('BioBot: '+r.reply);
  if(v==='partial'&&o.tries<2){o.tries++;react('bad');say(String(r.reply),'think',2600);quick([['Тағы бір кеңес 💡',()=>answer('Тағы бір кеңес беріңізші')],['Білмеймін 🤔',()=>answer('Білмеймін')]]);return}
- o.done=true;S.olymp=null;
+ o.done=true;S.olymp=null;if(window.BioProgress)try{BioProgress.on('oly',{topic:S.topic,solved:v==='solved',score:+r.score||0})}catch(e){}
  if(v==='solved'){react('ok');mark('zerek',10);addXP(50);const B=store.get('olymp',{});B[S.topic]=(B[S.topic]||0)+1;store.set('olymp',B);showMedals();
   say(String(r.reply),'happy',3200);const m=msg('🏅 Жас олимпиадашы!\nОлимпиада сұрағын шештің · +50 XP','grade');m.classList.add('medal');voice('Құттықтаймын! Сен Жас олимпиадашы белгісін алдың. Плюс елу XP.')}
  else{react('bad');say(String(r.reply),'talk',2600)}
@@ -1566,7 +2209,7 @@ $('olyBtn').onclick=olymp;
 
 /* ---------- 📊 Live журнал: оқушы кіруі + автоматты синхрондау + мұғалім тақтасы ---------- */
 const JPIN='2026',DEF_CODE='BIO2026';
-let PROF=store.get('profile',null),J=store.get('jstate',{game:0,exam:'—'}),jdb=null,juid=null,jT=null,jBusy=false,jPend=null;
+let PROF=(p=>p&&p.teacher&&p.tv!==2?null:p)(store.get('profile',null)),J=store.get('jstate',{game:0,exam:'—'}),jdb=null,juid=null,jT=null,jBusy=false,jPend=null;
 const dbP=(async()=>{try{const [d,u]=await Promise.all([window.claude?.use?.('db'),window.claude?.use?.('user')]);if(!d||!u)return null;juid=await u.id();jdb=d;return d}catch(e){return null}})();
 function jrec(status){return{name:PROF.name,cls:PROF.cls,code:PROF.code,grade:tGrade(),topic:tName(),mast:mshow(),game:J.game||0,exam:J.exam||'—',xp,status:status||'online',seen:Date.now()}}
 async function jwrite(rec){await Promise.race([dbP,new Promise(r=>setTimeout(r,8000))]);if(!jdb||!juid){$('syncSt').textContent='⚠ Журналмен байланыс жоқ';return}
@@ -1575,7 +2218,7 @@ async function jwrite(rec){await Promise.race([dbP,new Promise(r=>setTimeout(r,8
  catch(e){$('syncSt').textContent='⚠ Журналға жазу мүмкін болмады'}
  jBusy=false;if(jPend){const p=jPend;jPend=null;jwrite(p)}}
 function jsync(status,now){if(!PROF||PROF.teacher)return;store.set('jstate',J);const rec=jrec(status);store.set('jlast',rec);clearTimeout(jT);jT=setTimeout(()=>jwrite(rec),now?0:1500)}
-function jgame(n){J.game=(J.game||0)+n;jsync()}
+function jgame(n){J.game=(J.game||0)+n;if(window.BioProgress)try{BioProgress.on('game',{topic:S.topic,n})}catch(e){};jsync()}
 function jexam(txt){J.exam=txt;jsync('done',true)}
 setInterval(()=>{if(!document.hidden)jsync()},60000);
 addEventListener('pagehide',()=>jsync('done',true));
@@ -1583,15 +2226,40 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden)jsync()});
 
 /* оқушының кіру терезесі */
 function showProfile(){if(!PROF){$('lvlT').title='';return}$('lvlN').title=PROF.teacher?'Мұғалім':PROF.name+' · '+PROF.cls}
-function openLogin(){const d=$('login');$('lname').value=PROF&&!PROF.teacher?PROF.name:'';$('lcls').value=PROF&&!PROF.teacher?PROF.cls:'';$('lcode').value=PROF&&PROF.code?PROF.code:DEF_CODE;$('lerr').textContent='';if(!d.open)d.showModal();setTimeout(()=>$('lname').focus(),50)}
-$('lform').addEventListener('submit',e=>{e.preventDefault();const name=$('lname').value.trim().replace(/\s+/g,' '),cls=$('lcls').value.trim(),code=$('lcode').value.trim().toUpperCase();
+function openLogin(){const d=$('login');$('ltp').hidden=true;$('lteach').hidden=false;$('lname').value=PROF&&!PROF.teacher?PROF.name:'';$('lcls').value=PROF&&!PROF.teacher?PROF.cls:'';$('lcode').value=PROF&&PROF.code?PROF.code:'';$('lerr').textContent='';if(!d.open)d.showModal();setTimeout(()=>$('lname').focus(),50)}
+$('lform').addEventListener('submit',async e=>{e.preventDefault();const name=$('lname').value.trim().replace(/\s+/g,' '),cls=$('lcls').value.trim(),code=$('lcode').value.trim().toUpperCase();
  if(name.length<3){$('lerr').textContent='Аты-жөніңді толық жаз.';return}if(!cls){$('lerr').textContent='Сыныбыңды жаз (мысалы, 7 «А»).';return}if(!code){$('lerr').textContent='Мұғалім берген кодты енгіз.';return}
- PROF={name:name.slice(0,60),cls:cls.slice(0,12),code:code.slice(0,20)};store.set('profile',PROF);$('login').close();showProfile();jsync('online',true)});
-$('lteach').onclick=()=>{PROF={teacher:true};store.set('profile',PROF);$('login').close();showProfile()};
-$('login').addEventListener('cancel',e=>{if(!PROF)e.preventDefault()});
+ $('lerr').textContent='Код тексерілуде…';const ok=await (window.BIOMAX_CHECK_CODE?window.BIOMAX_CHECK_CODE(code):Promise.resolve(null));
+ if(ok===false){$('lerr').textContent='Сынып коды қате. Кодты мұғаліміңнен сұра.';$('lcode').select();return}
+ if(ok===null){$('lerr').textContent='Серверге қосыла алмадым. Интернетті тексеріп, қайта бас.';return}
+ $('lerr').textContent='';try{sessionStorage.setItem('bz:in','1')}catch(x){}PROF={name:name.slice(0,60),cls:cls.slice(0,12),code:code.slice(0,20)};store.set('profile',PROF);$('login').close();showProfile();jsync('online',true)});
+/* «Мен мұғаліммін» — тек PIN-код серверде расталса (оқушылар кіріп кетпеуі үшін) */
+$('lteach').onclick=()=>{$('ltp').hidden=false;$('lteach').hidden=true;$('lterr').textContent='';$('ltpin').value='';setTimeout(()=>$('ltpin').focus(),30)};
+$('ltback').onclick=()=>{$('ltp').hidden=true;$('lteach').hidden=false;$('lname').focus()};
+async function teacherLogin(){const pin=$('ltpin').value.trim();if(!pin){$('ltpin').focus();return}
+ $('ltgo').disabled=true;$('lterr').textContent='Тексерілуде…';
+ try{sessionStorage.setItem('jpinv',pin)}catch(x){}
+ try{await Promise.race([dbP,new Promise(r=>setTimeout(r,8000))]);
+  if(!jdb)throw{code:'nodb'};
+  await jdb.collection('journal').get();
+  try{sessionStorage.setItem('jok','1')}catch(x){}
+  try{sessionStorage.setItem('bz:in','1')}catch(x){}PROF={teacher:true,tv:2};store.set('profile',PROF);$('ltp').hidden=true;$('lteach').hidden=false;$('lterr').textContent='';$('login').close();showProfile()}
+ catch(err){try{sessionStorage.removeItem('jpinv')}catch(x){}
+  $('lterr').textContent=err&&err.code==='denied'?'PIN-код қате. Оқушы болсаң, аты-жөніңмен кір.':err&&err.code==='nodb'?'Журнал сервері бапталмаған — мұғалім режимін тексеру мүмкін емес.':'Байланыс қатесі. Қайталап көріңіз.';$('ltpin').select()}
+ finally{$('ltgo').disabled=false}}
+$('ltgo').onclick=teacherLogin;
+$('ltpin').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();teacherLogin()}});
+$('login').addEventListener('cancel',e=>{let ok=false;try{ok=!!sessionStorage.getItem('bz:in')}catch(x){}if(!PROF||!ok)e.preventDefault()});
 $('lvlN').style.cursor='pointer';$('lvlN').addEventListener('click',openLogin);
 showProfile();
-if(!PROF)setTimeout(openLogin,400);else jsync('online');
+/* Әр жаңа сессияда (браузер қайта ашылғанда) оқушыдан кіруді сұраймыз; сақталған код серверде қайта тексеріледі */
+(async()=>{let fresh=true;try{fresh=!sessionStorage.getItem('bz:in')}catch(e){}
+ if(!PROF){setTimeout(openLogin,400);return}
+ if(PROF.teacher){jsync('online');return}
+ const ok=await (window.BIOMAX_CHECK_CODE?window.BIOMAX_CHECK_CODE(PROF.code):Promise.resolve(null));
+ if(ok===false){setTimeout(()=>{openLogin();$('lcode').value='';$('lerr').textContent='Сынып коды өзгерді. Мұғалімнен жаңа кодты сұрап, қайта кір.'},400);return}
+ if(fresh){setTimeout(openLogin,400);return}
+ jsync('online')})();
 
 /* мұғалімнің Live тақтасы */
 let jRows=[],jUnsub=null,jTick=null;
@@ -1611,7 +2279,7 @@ function jStart(){jLive();jLoad();clearInterval(jTick);jTick=setInterval(()=>{if
 $('jpinf').addEventListener('submit',async e=>{e.preventDefault();const pin=$('jpin').value.trim();if(!pin)return;$('jperr').textContent='Тексерілуде…';
  try{sessionStorage.setItem('jpinv',pin)}catch(x){}
  await Promise.race([dbP,new Promise(r=>setTimeout(r,8000))]);
- if(!jdb){$('jperr').textContent='Журнал сервері бапталмаған (README-дегі Upstash баптауын қараңыз).';return}
+ if(!jdb){const h=await (window.BIOMAX_HEALTH||Promise.resolve({}));$('jperr').textContent=h.noFunctions?'Серверлік функциялар табылмады: сайт Drag & Drop арқылы жүктелген сияқты. GitHub немесе Netlify CLI арқылы қайта жариялаңыз (README).':(h.missing&&h.missing.length)?'Журнал бапталмаған. Жоқ айнымалылар: '+h.missing.join(', '):(h.warn&&h.warn.length)?h.warn.join('; '):'Журнал сервері бапталмаған.';return}
  try{await jdb.collection('journal').get();try{sessionStorage.setItem('jok','1')}catch(x){}$('jperr').textContent='';$('jour').classList.add('unlocked');$('jpin').value='';jStart()}
  catch(err){$('jperr').textContent=err&&err.code==='denied'?'PIN-код қате.':'Журналды оқу мүмкін болмады.';$('jpin').select()}});
 
@@ -1626,9 +2294,46 @@ $('jcsv').onclick=async()=>{const rows=jRows._shown||[];const H=['Оқушыны
  else{try{await navigator.clipboard.writeText(csv.slice(1));$('jinfo').textContent='Жүктеу қолжетімсіз — кесте көшірілді, Excel-ге қойыңыз (Ctrl+V).'}catch(e){$('jinfo').textContent='Жүктеу бұл көріністе қолжетімсіз.'}}};
 
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+/* Хостинг белгісін анықтау: netlify.app доменінде немесе бұрышта біздікі емес қабат пайда болса */
+(function(){const mine=el=>!el||el===document.documentElement||el===document.body||!!el.closest('#zpanel,.fab,.wrap,main,header,section,aside,dialog,.top,.band');
+ const check=()=>{let foreign=false;try{for(const [x,y] of [[innerWidth-70,innerHeight-32],[innerWidth-120,innerHeight-36]])foreign=foreign||document.elementsFromPoint(x,y).some(el=>!mine(el))}catch(e){}
+  const on=/netlify\.app$/.test(location.hostname)||foreign;document.body.classList.toggle('has-badge',on)};
+ check();setTimeout(check,1500);setTimeout(check,4000);addEventListener('resize',check)})();
+try{if(store.get('lesson',false)&&innerWidth>=768)setLesson(true)}catch(e){console.warn('[BioMax] lesson restore',e)}
+/* Жаңа модульдерге (BioProgress, BioTeacher) арналған тек-оқу көпірі: каталог, меңгеру, XP; және тақырыпқа өту */
+/* Мұғалімге: барлық тақырыптың ЖИ модульдерін ортақ кэшке алдын ала дайындау (оқушы ашқандағы сұраумен дәл бірдей мәтін) */
+window.BioMaxPrep={tools:FIELD,names:{scheme:'Схема',konspekt:'Конспект',reels:'Ролик',mnemo:'Мнемоника',case:'Кейс',games:'Ойындар'},
+ jobs(){const out=[];[7,8].forEach(g=>flat(g).forEach(k=>{const t=T[k];if(!t)return;Object.keys(FIELD).forEach(tool=>{if(t[FIELD[tool]]||(tool==='scheme'&&t.board))return;out.push({k,g,tool,n:t.name})})}));return out},
+ async run(j,peek){const r=await fetch((window.BIOMAX_API_BASE||'/api')+'/chat',{method:'POST',headers:{'Content-Type':'application/json'},
+   body:JSON.stringify({messages:[{role:'user',content:jsonPrompt(PROMPTS[j.tool][0],T[j.k],j.g)}],json:true,tier:'default',shared:true,peek:!!peek})});
+  const d=await r.json().catch(()=>({}));return {status:r.status,hit:!!d.text,cached:d.provider==='cache'}}};
+window.BioMaxBridge={T,sections,flat,label,topic:()=>S.topic,grade:()=>S.grade,xp:()=>xp,streak:()=>streak,profile:()=>PROF,olymp:()=>store.get('olymp',{}),
+ mastery:k=>{const m=store.get('mast-'+k,{});let p=0;for(const x in MW)p+=Math.min(MW[x],m[x]||0);return Math.min(100,Math.round(p))},
+ go:k=>{if(!T[k])return;const g=T[k].g||S.grade;if(g!==S.grade){S.grade=g;$('gr7').setAttribute('aria-pressed',g===7);$('gr8').setAttribute('aria-pressed',g===8)}setTopic(k);scrollTo({top:0,behavior:'smooth'})}};
+document.dispatchEvent(new Event('biomax:ready'));
 requestAnimationFrame(fit);document.fonts?.ready?.then(fit);
 }
 </script>
+<script src="assets/progress.js" defer></script>
+<script src="assets/feedback.js" defer></script>
 <script type="module" src="assets/model3d.js"></script>
+<script>
+/* Бейімделгіш header: орын жетпесе атауларды жасырамыз (кез келген өлшем мен масштабта) */
+(function(){const top=document.querySelector('.top'),bar=top&&top.querySelector('.bar1');if(!bar)return;document.documentElement.classList.add('hfit');
+ const fits=()=>{const s=bar.querySelector('.search'),mid=bar.querySelector('.mid'),rt=bar.querySelector('.rt');
+  if(bar.scrollWidth>bar.clientWidth+1)return false;if(mid&&mid.scrollWidth>mid.clientWidth+1)return false;if(rt&&rt.scrollWidth>rt.clientWidth+1)return false;
+  if(s&&s.offsetParent&&s.getBoundingClientRect().width<260)return false;
+  const row=el=>{if(!el)return true;const k=[...el.children].filter(c=>c.offsetParent&&c.getBoundingClientRect().width>0);return !k.length||k.every(c=>Math.abs(c.getBoundingClientRect().top-k[0].getBoundingClientRect().top)<14)};if(!row(rt)||!row(mid))return false;
+  const lg=bar.querySelector('.logo');if(lg&&rt&&Math.abs(lg.getBoundingClientRect().top+lg.offsetHeight/2-(rt.getBoundingClientRect().top+rt.offsetHeight/2))>24)return false;
+  for(const b of bar.querySelectorAll('button,a'))if(b.offsetParent&&b.scrollWidth>b.clientWidth+2)return false;return true};
+ let busy=false;function fit(){if(busy)return;busy=true;top.classList.remove('h1','h2','h3');
+  if(innerWidth>=768){for(const c of ['h1','h2','h3']){if(fits())break;top.classList.add(c)}}busy=false}
+ window.BIOMAX_FIT_HEADER=fit;
+ let raf=0;const q=()=>{cancelAnimationFrame(raf);raf=requestAnimationFrame(fit)};
+ addEventListener('resize',q);if(window.ResizeObserver)new ResizeObserver(q).observe(document.body);
+ if(document.fonts&&document.fonts.ready)document.fonts.ready.then(q);q();setTimeout(q,800);
+ new MutationObserver(q).observe(top,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:['hidden','aria-pressed']});
+})();
+</script>
 </body>
 </html>

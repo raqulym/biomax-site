@@ -1,0 +1,4 @@
+{
+  "_readme": "Нақты 3D модель қосу үшін: heart.glb файлын осы папкаға салып, төмендегі тізімге \"heart\" деп жазыңыз. Бөліктердің анықтамасы heart.json файлында болады (README қараңыз). Кілттер: animal, plantcell, bacteria, blood, heart, lungs, plant.",
+  "models": []
+}

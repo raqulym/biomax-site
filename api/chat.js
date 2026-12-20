@@ -1,10 +1,174 @@
-/* Зерек AI: Claude API (Anthropic Messages API). Кілт тек серверде, ENV айнымалысында сақталады. */
-import { json, originOk } from './_util.js';
+/* BioBot. Провайдер: Google Gemini (тегін деңгей) немесе Anthropic Claude.
+   AI_PROVIDER=gemini | anthropic | бос (авто: Claude бар болса соны, қате берсе Gemini). */
+import { json, originOk, ENV, timed } from './_util.js';
+import { keyOf, standalone, sig, similar, parseSig, sha, safeTopic } from './_qa.js';
+
+/* Netlify Edge-те жауап 40 с ішінде басталуы керек; кәдімгі функцияда шек 10 с. */
+const EDGE = !!globalThis.Netlify?.env && !globalThis.process?.versions?.node;
+/* Vercel-де функция 300 с-қа дейін жұмыс істей алады (vercel.json → maxDuration 60) */
+const VERCEL = !!globalThis.process?.env?.VERCEL;
+const BUDGET = EDGE || VERCEL ? 35000 : 9300;
+const RT = { 'x-biomax-runtime': EDGE ? 'edge' : VERCEL ? 'vercel' : 'function' };
+
+async function askAnthropic(msgs, wantJson, ms) {
+  const r = await timed('https://api.anthropic.com/v1/messages', {
+    method: 'POST',
+    headers: { 'x-api-key': ENV.ANTHROPIC_API_KEY, 'anthropic-version': '2023-06-01', 'content-type': 'application/json' },
+    body: JSON.stringify({
+      model: ENV.ANTHROPIC_MODEL || 'claude-sonnet-4-20250514',
+      max_tokens: wantJson ? 2000 : 800,
+      messages: msgs,
+      ...(wantJson ? { system: 'Жауапты тек жарамды JSON түрінде бер. Басқа мәтін, түсініктеме немесе ``` белгісін жазба.' } : {})
+    })
+  }, ms);
+  if (!r.ok) { const e = new Error('anthropic ' + r.status); e.status = r.status; e.detail = (await r.text().catch(() => '')).slice(0, 300); throw e; }
+  const d = await r.json();
+  return (d.content || []).filter(c => c.type === 'text').map(c => c.text).join('');
+}
+
+function validJson(t) { const a = t.indexOf('{'), b = t.lastIndexOf('}'); if (a < 0 || b < a) return false; try { JSON.parse(t.slice(a, b + 1)); return true; } catch { return false; } }
+
+const NO_THINK = new Set();
+/* ---- 2-деңгей: «Сұрақ → Жауап» базасы (Upstash). Тек өз алдына тұрған сұрақтар; 90 күн. ---- */
+const QA_TTL = 90 * 24 * 3600;
+function qaInfo(body) {
+  const qa = body.qa; if (!qa || body.json || typeof qa.q !== 'string') return null;
+  if (!standalone(qa.q)) return null;
+  const k = keyOf(qa.q); return { t: safeTopic(qa.t), k, s: sig(k), q: qa.q.slice(0, 300) };
+}
+async function qaFind(I) {
+  const id = await sha(I.t + '|' + I.s);
+  let a = await redis(['GET', 'biomax:qa:' + I.t + ':' + id]);
+  if (a) return { text: a, how: 'exact' };
+  const all = await redis(['HGETALL', 'biomax:qai:' + I.t]); /* [sig, q, sig, q, …] */
+  if (!Array.isArray(all) || !all.length) return null;
+  let best = null, bs = 0;
+  for (let i = 0; i < all.length; i += 2) { const sc = similar(I.k, parseSig(all[i])); if (sc > bs) { bs = sc; best = all[i]; } }
+  const need = I.k.toks.length >= 3 ? 0.67 : 0.99; /* қысқа сұрақта тек толық сәйкестік */
+  if (!best || bs < need) return null;
+  a = await redis(['GET', 'biomax:qa:' + I.t + ':' + await sha(I.t + '|' + best)]);
+  return a ? { text: a, how: 'similar' } : null;
+}
+async function qaSave(I, text) {
+  text = String(text || '').trim(); if (text.length < 40 || text.length > 2000) return;
+  const id = await sha(I.t + '|' + I.s);
+  await redis(['SET', 'biomax:qa:' + I.t + ':' + id, text, 'EX', QA_TTL]);
+  await redis(['HSET', 'biomax:qai:' + I.t, I.s, I.q]);
+  await redis(['EXPIRE', 'biomax:qai:' + I.t, QA_TTL]);
+}
+const qaResp = (body, hit) => body.stream
+  ? new Response(hit.text, { headers: { 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'no-store', 'x-biomax-provider': 'qa-cache', 'x-biomax-cache': hit.how, ...RT } })
+  : json({ text: hit.text, provider: 'qa-cache', how: hit.how }, 200, { ...RT, 'x-biomax-cache': hit.how });
+
+/* Ортақ кэш (Upstash): бір тақырыптың схемасы/конспектісі бүкіл сынып үшін бір рет қана жасалады */
+const GEN_TTL = 60 * 24 * 3600;
+async function genKey(msgs) { const b = new TextEncoder().encode(JSON.stringify(msgs)); const h = await crypto.subtle.digest('SHA-256', b); return 'biomax:gen:' + [...new Uint8Array(h)].map(x => x.toString(16).padStart(2, '0')).join('').slice(0, 40); }
+async function redis(cmd) {
+  const u = ENV.UPSTASH_REDIS_REST_URL, t = ENV.UPSTASH_REDIS_REST_TOKEN; if (!u || !t) return null;
+  try { const r = await timed(u.replace(/\/$/, ''), { method: 'POST', headers: { Authorization: 'Bearer ' + t, 'Content-Type': 'application/json' }, body: JSON.stringify(cmd) }, 2500); if (!r.ok) return null; return (await r.json()).result ?? null; } catch { return null; }
+}
+let ANTH_DEAD = 0; /* Anthropic балансы 0 болса — 10 минут сұрамаймыз */
+const SYS_KK = 'Сен — BioBot, мейірімді робот-зертханашы көмекшісің. Сен 7–8 сынып оқушыларына биологияны қазақ тілінде түсіндіретін мұғалімсің. Әрқашан таза қазақ тілінде, қысқа әрі нақты жауап бер. Сәлемдеспе: жауапты ешқашан «Сәлем», «Сәлеметсіз бе», «Қайырлы күн» т.б. сөздермен бастама — бірден мәселеге көш.';
+const gBody = (msgs, gen, extra = '') => JSON.stringify({ contents: msgs.map(m => ({ role: m.role === 'assistant' ? 'model' : 'user', parts: [{ text: m.content }] })), systemInstruction: { parts: [{ text: SYS_KK + extra }] }, generationConfig: gen });
+
+export async function geminiOnce(model, msgs, wantJson, ms, thinking = !NO_THINK.has(model)) {
+  const gen = { maxOutputTokens: wantJson ? 4000 : 1200, temperature: 0.7, ...(wantJson ? { responseMimeType: 'application/json' } : {}) };
+  if (thinking) gen.thinkingConfig = { thinkingLevel: 'low' }; /* жылдамырақ жауап үшін ойлануды азайтамыз */
+  const r = await timed(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`, {
+    method: 'POST',
+    headers: { 'x-goog-api-key': ENV.GEMINI_API_KEY, 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      contents: msgs.map(m => ({ role: m.role === 'assistant' ? 'model' : 'user', parts: [{ text: m.content }] })),
+      systemInstruction: { parts: [{ text: 'Сен 7–8 сынып оқушыларына биологияны қазақ тілінде түсіндіретін мұғалімсің. Әрқашан таза қазақ тілінде, қысқа әрі нақты жауап бер.' + (wantJson ? ' Жауапты тек жарамды JSON түрінде бер, басқа мәтінсіз.' : '') }] },
+      generationConfig: gen
+    })
+  }, ms);
+  if (r.ok) {
+    const d = await r.json();
+    const text = (d.candidates?.[0]?.content?.parts || []).filter(p => !p.thought).map(p => p.text || '').join('');
+    if (text && wantJson && !validJson(text)) throw Object.assign(new Error('gemini bad json'), { status: 502, detail: 'жарамсыз/үзілген JSON: ' + text.slice(-80) });
+    if (text) return text;
+    throw Object.assign(new Error('gemini empty'), { status: 502 });
+  }
+  const detail = (await r.text().catch(() => '')).slice(0, 400);
+  /* модель thinkingLevel параметрін білмесе — онсыз қайталаймыз */
+  if (r.status === 400 && thinking && /thinking/i.test(detail)) { NO_THINK.add(model); return geminiOnce(model, msgs, wantJson, ms, false); }
+  throw Object.assign(new Error('gemini ' + r.status), { status: r.status, detail });
+}
+
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const BUSY = [429, 500, 503];
+async function askGemini(msgs, wantJson, ms) {
+  /* негізгі модель → резерв модель → әрқашан бар жеңіл модель */
+  const models = [...new Set([ENV.GEMINI_MODEL || 'gemini-flash-lite-latest', ENV.GEMINI_FALLBACK_MODEL, 'gemini-flash-lite-latest'].filter(Boolean))];
+  const end = Date.now() + ms;
+  let last, saw429 = false;
+  for (const model of models) {
+    for (let attempt = 0; attempt < 2; attempt++) {
+      const left = end - Date.now();
+      if (left < 1500) break;
+      const isLast = model === models[models.length - 1];
+      const cap = isLast ? left : Math.max(1500, Math.floor(left * 0.6));
+      try { return await geminiOnce(model, msgs, wantJson, cap); }
+      catch (e) {
+        last = e.name === 'AbortError' ? Object.assign(new Error('timeout'), { status: 504 }) : e;
+        if (e.status === 429) saw429 = true;
+        console.error('[chat] gemini', model, last.status, String(last.detail || '').slice(0, 160));
+        /* бос емес/шектеу (429, 503) — 1,2 с күтіп, сол модельді тағы бір рет көреміз */
+        if (attempt === 0 && BUSY.includes(e.status) && end - Date.now() > 4000) { await sleep(1200); continue; }
+        break;
+      }
+    }
+    if (last && last.status && ![404, 429, 500, 502, 503, 504].includes(last.status)) break; /* кілт қате болса, басқа модель де көмектеспейді */
+  }
+  if (saw429 && last) last.saw429 = true;
+  throw last || Object.assign(new Error('timeout'), { status: 504 });
+}
+
+/* Ағынды жауап (SSE → жай мәтін): алғашқы сөздер ~0,5 с ішінде экранға шығады. Сәтсіз болса — null (кәдімгі жолға көшеміз). */
+async function geminiStream(msgs, ms, again = true) {
+  const t0 = Date.now();
+  const model = ENV.GEMINI_MODEL || 'gemini-flash-lite-latest';
+  const gen = { maxOutputTokens: 1200, temperature: 0.7 };
+  if (!NO_THINK.has(model)) gen.thinkingConfig = { thinkingLevel: 'low' };
+  const c = new AbortController(); const t = setTimeout(() => c.abort(), ms);
+  let r;
+  try {
+    r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:streamGenerateContent?alt=sse`, {
+      method: 'POST', headers: { 'x-goog-api-key': ENV.GEMINI_API_KEY, 'Content-Type': 'application/json' }, body: gBody(msgs, gen), signal: c.signal });
+  } catch { clearTimeout(t); return null; }
+  if (!r.ok || !r.body) {
+    const d = await r.text().catch(() => '');
+    if (r.status === 400 && /thinking/i.test(d)) NO_THINK.add(model);
+    clearTimeout(t); console.error('[chat stream]', r.status, d.slice(0, 200));
+    if (again && BUSY.includes(r.status) && ms - (Date.now() - t0) > 8000) { await sleep(1000); return geminiStream(msgs, ms - (Date.now() - t0) - 1000, false); }
+    return null;
+  }
+  const dec = new TextDecoder(), enc = new TextEncoder(); let buf = '';
+  const out = new ReadableStream({
+    async start(ctrl) {
+      const rd = r.body.getReader();
+      try {
+        for (;;) {
+          const { value, done } = await rd.read(); if (done) break;
+          buf += dec.decode(value, { stream: true });
+          let i;
+          while ((i = buf.indexOf('\n')) >= 0) {
+            const line = buf.slice(0, i).trim(); buf = buf.slice(i + 1);
+            if (!line.startsWith('data:')) continue;
+            try { const j = JSON.parse(line.slice(5)); const txt = (j.candidates?.[0]?.content?.parts || []).filter(p => !p.thought).map(p => p.text || '').join(''); if (txt) ctrl.enqueue(enc.encode(txt)); } catch {}
+          }
+        }
+      } catch {} finally { clearTimeout(t); ctrl.close(); }
+    }
+  });
+  return new Response(out, { headers: { 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'no-store', 'x-biomax-provider': 'gemini', ...RT } });
+}
 
 export async function POST(req) {
   if (!originOk(req)) return json({ error: 'forbidden' }, 403);
-  const key = process.env.ANTHROPIC_API_KEY;
-  if (!key) return json({ error: 'no_key' }, 503);
+  const hasA = !!ENV.ANTHROPIC_API_KEY, hasG = !!ENV.GEMINI_API_KEY;
+  if (!hasA && !hasG) return json({ error: 'no_key' }, 503);
   let body;
   try { body = await req.json(); } catch { return json({ error: 'bad_json' }, 400); }
   const msgs = (Array.isArray(body.messages) ? body.messages : []).slice(-20).map(m => ({
@@ -13,19 +177,50 @@ export async function POST(req) {
   })).filter(m => m.content);
   if (!msgs.length || msgs[msgs.length - 1].role !== 'user') return json({ error: 'bad_messages' }, 400);
 
-  const r = await fetch('https://api.anthropic.com/v1/messages', {
-    method: 'POST',
-    headers: { 'x-api-key': key, 'anthropic-version': '2023-06-01', 'content-type': 'application/json' },
-    body: JSON.stringify({
-      model: process.env.ANTHROPIC_MODEL || 'claude-sonnet-4-20250514',
-      max_tokens: body.json ? 2000 : 800,
-      messages: msgs,
-      ...(body.json ? { system: 'Жауапты тек жарамды JSON түрінде бер. Басқа мәтін, түсініктеме немесе ``` белгісін жазба.' } : {})
-    })
-  });
-  if (r.status === 429) return json({ error: 'rate_limited' }, 429);
-  if (!r.ok) return json({ error: 'upstream', status: r.status }, 502);
-  const d = await r.json();
-  const text = (d.content || []).filter(c => c.type === 'text').map(c => c.text).join('');
-  return json({ text });
+  const pref = (ENV.AI_PROVIDER || '').toLowerCase();
+  const shared = !!(body.json && body.shared);
+  let ck = null;
+  if (shared) {
+    ck = await genKey(msgs).catch(() => null);
+    if (ck && !body.refresh) { const hit = await redis(['GET', ck]); if (hit && validJson(hit)) return json({ text: hit, provider: 'cache' }, 200, { ...RT, 'x-biomax-cache': 'hit' }); }
+  }
+  if (body.peek) return json({ miss: true }, 200, RT); /* тек тексеру: ЖИ-ге сұрамаймыз */
+  const QI = qaInfo(body);
+  if (QI) { const hit = await qaFind(QI).catch(() => null); if (hit) return qaResp(body, hit); }
+  if (body.stream && !body.json && hasG && (pref === 'gemini' || !hasA)) {
+    const sr = await geminiStream(msgs, BUDGET);
+    if (sr && QI && sr.body) {
+      /* ағынды өткізе отырып жинаймыз, соңында базаға сақтаймыз */
+      const dec = new TextDecoder(); let acc = '';
+      const tap = new TransformStream({
+        transform(c, ctl) { acc += typeof c === 'string' ? c : dec.decode(c, { stream: true }); ctl.enqueue(c); },
+        async flush() { try { await qaSave(QI, acc); } catch {} }
+      });
+      return new Response(sr.body.pipeThrough(tap), { status: sr.status, headers: sr.headers });
+    }
+    if (sr) return sr;
+  }
+  const order = (pref === 'gemini' ? ['gemini', 'anthropic'] : ['anthropic', 'gemini']).filter(p => (p === 'gemini' ? hasG : hasA && Date.now() > ANTH_DEAD));
+  const end = Date.now() + BUDGET;
+  let err, saw429 = false;
+  for (const p of order) {
+    const left = end - Date.now();
+    if (left < 1500) break;
+    try {
+      const text = p === 'gemini' ? await askGemini(msgs, !!body.json, left) : await askAnthropic(msgs, !!body.json, left);
+      if (ck && validJson(text)) await redis(['SET', ck, text, 'EX', GEN_TTL]);
+      if (QI) await qaSave(QI, text).catch(() => {});
+      return json({ text, provider: p }, 200, RT);
+    } catch (e) {
+      const ee = e.name === 'AbortError' ? { status: 504, message: 'timeout' } : e;
+      if (ee.status === 429 || ee.saw429) saw429 = true;
+      if (p === 'anthropic' && ee.status === 400 && /credit|balance/i.test(ee.detail || '')) { ANTH_DEAD = Date.now() + 600000; if (err) continue; }
+      err = ee; console.error('[chat]', p, ee.status, ee.detail || ee.message);
+    }
+  }
+  if (saw429 || err?.status === 429) return json({ error: 'rate_limited', detail: String(err.detail || '').slice(0, 160) }, 429, RT);
+  return json({ error: 'upstream', status: err?.status || 504, detail: String(err?.detail || err?.message || '').slice(0, 160) }, 502, RT);
 }
+
+/* GET /api/chat — қай ортада жұмыс істейтінін көрсетеді: edge (40 с) немесе function (10 с) */
+export async function GET() { return json({ runtime: RT['x-biomax-runtime'], budget_s: BUDGET / 1000 }, 200, RT); }
