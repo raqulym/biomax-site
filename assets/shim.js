@@ -4,6 +4,9 @@
    мүмкіндіктеріне (Web Speech API, файл жүктеу) қосады. */
 (function () {
   var API = (window.BIOMAX_API || '') + '/api';
+  /* Құрылғының кездейсоқ id-і: сервердегі сұрау шегі әр оқушыға бөлек есептеледі (жеке дерек емес) */
+  var UID = (function () { try { var v = localStorage.getItem('bz:uid'); if (!v) { v = Math.random().toString(36).slice(2) + Date.now().toString(36); localStorage.setItem('bz:uid', v); } return v; } catch (e) { return 'na'; } })();
+  var JH = { 'Content-Type': 'application/json', 'x-biomax-uid': UID };
   window.BIOMAX_API_BASE = API;
 
   /* /api/health жоқ болса (404 немесе HTML қайтса) — серверлік функциялар жарияланбаған (мысалы, Netlify Drag & Drop) */
@@ -45,7 +48,7 @@
     attempt = attempt || 0;
     return fetch(API + '/chat', {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: JH,
       body: JSON.stringify({ messages: messages, json: !!json, tier: opts.modelTier || 'default', shared: !!opts.shared, refresh: !!opts.refresh, qa: opts.qa || undefined }),
       signal: opts.signal
     }).then(function (r) {
@@ -67,7 +70,7 @@
   /* Ағынды жауап: сөздер келген бойда onText арқылы экранға шығады */
   function streamChat(messages, opts) {
     return fetch(API + '/chat', {
-      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      method: 'POST', headers: JH,
       body: JSON.stringify({ messages: messages, stream: true, qa: opts.qa || undefined }), signal: opts.signal
     }).then(function (r) {
       var ct = r.headers.get('content-type') || '';
@@ -190,7 +193,7 @@
         if (!had) { chunks = []; set('idle', 'stopped'); stopping = null; return resolve(); }
         set('processing'); emit('p', { text: ' ⏳' });
         var data = encode(); chunks = [];
-        fetch(API + '/stt', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ audio: data }) })
+        fetch(API + '/stt', { method: 'POST', headers: JH, body: JSON.stringify({ audio: data }) })
           .then(function (r) { return r.ok ? r.json() : { text: '' }; })
           .catch(function () { return { text: '' }; })
           .then(function (d) { emit('p', { text: '' }); if (d.text) emit('f', { text: ' ' + d.text }); set('idle', d.text ? 'stopped' : 'upstream_error'); stopping = null; resolve(); });
@@ -243,7 +246,7 @@
         var pin = '';
         try { pin = sessionStorage.getItem('jpinv') || ''; } catch (e) {}
         return fetch(API + '/journal?pin=' + encodeURIComponent(pin), { cache: 'no-store' }).then(function (r) {
-          if (!r.ok) throw { code: r.status === 401 ? 'denied' : 'read_failed' };
+          if (!r.ok) throw { code: r.status === 401 ? 'denied' : r.status === 429 ? 'locked' : 'read_failed' };
           return r.json();
         }).then(function (d) {
           return { docs: (d.rows || []).map(function (x) { return { exists: true, id: x.id, data: function () { return x; } }; }) };

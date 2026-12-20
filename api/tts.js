@@ -1,6 +1,6 @@
 /* Қазақша дауыс: 1) Azure Speech (kk-KZ нейро-дауыс) бапталса — соны; 2) әйтпесе Gemini TTS (сол GEMINI_API_KEY).
    Gemini PCM (24 кГц) қайтарады — WAV тақырыбын қосып, браузерге береміз (iPhone Safari ойната алады). */
-import { originOk, ENV, timed } from './_util.js';
+import { originOk, ENV, timed, rateLimited } from './_util.js';
 
 const esc = s => s.replace(/[<>&'"]/g, c => ({ '<': '&lt;', '>': '&gt;', '&': '&amp;', "'": '&apos;', '"': '&quot;' }[c]));
 /* Netlify Edge-те 40 с, кәдімгі функцияда 10 с шегі бар */
@@ -8,7 +8,8 @@ const EDGE = !!globalThis.Netlify?.env && !globalThis.process?.versions?.node;
 /* МАҢЫЗДЫ: Netlify CDN әдепкіде ?text=... параметрін кэш кілтіне қоспайды — сонда әр сөйлемге бір ғана (алғашқы) дыбыс
    қайтарылады. Netlify-Vary: query=text әр мәтінді бөлек сақтатады. */
 const VERCEL = !!globalThis.process?.env?.VERCEL;
-const CACHE = { 'x-biomax-runtime': EDGE ? 'edge' : VERCEL ? 'vercel' : 'function', 'Cache-Control': 'public, max-age=86400', 'Netlify-CDN-Cache-Control': 'public, s-maxage=604800', 'Vercel-CDN-Cache-Control': 'public, s-maxage=604800', 'Netlify-Vary': 'query=text|v', 'Vary': 'Accept-Encoding' };
+const CF = globalThis.navigator?.userAgent === 'Cloudflare-Workers';
+const CACHE = { 'x-biomax-runtime': EDGE ? 'edge' : VERCEL ? 'vercel' : CF ? 'cloudflare' : 'function', 'Cache-Control': 'public, max-age=86400', 'Netlify-CDN-Cache-Control': 'public, s-maxage=604800', 'Vercel-CDN-Cache-Control': 'public, s-maxage=604800', 'Netlify-Vary': 'query=text|v', 'Vary': 'Accept-Encoding' };
 
 function wav(pcm, rate = 24000) {
   const h = new ArrayBuffer(44), v = new DataView(h), w = (o, s) => { for (let i = 0; i < s.length; i++) v.setUint8(o + i, s.charCodeAt(i)); };
@@ -16,7 +17,7 @@ function wav(pcm, rate = 24000) {
   v.setUint32(24, rate, true); v.setUint32(28, rate * 2, true); v.setUint16(32, 2, true); v.setUint16(34, 16, true); w(36, 'data'); v.setUint32(40, pcm.length, true);
   const out = new Uint8Array(44 + pcm.length); out.set(new Uint8Array(h), 0); out.set(pcm, 44); return out;
 }
-const b64 = s => { if (typeof Buffer !== 'undefined') return new Uint8Array(Buffer.from(s, 'base64')); const bin = atob(s), u = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i); return u; };
+const b64 = s => { if (typeof Uint8Array.fromBase64 === 'function') return Uint8Array.fromBase64(s); /* жылдам, CPU үнемдейді */ if (typeof Buffer !== 'undefined') return new Uint8Array(Buffer.from(s, 'base64')); const bin = atob(s), u = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i); return u; };
 
 async function azure(text) {
   const voice = ENV.AZURE_TTS_VOICE || 'kk-KZ-DauletNeural';
@@ -52,9 +53,10 @@ export async function GET(req) {
   if (!originOk(req)) return new Response('forbidden', { status: 403 });
   const text = (new URL(req.url).searchParams.get('text') || '').trim().slice(0, 400);
   if (!text) return new Response('empty', { status: 400 });
+  if (await rateLimited(req, 'speak')) return new Response('rate_limited', { status: 429, headers: { 'Retry-After': '30', 'Cache-Control': 'no-store' } });
   if (ENV.AZURE_SPEECH_KEY && ENV.AZURE_SPEECH_REGION) { try { return await azure(text); } catch (e) { console.error('[tts] azure', e.status); } }
   if (ENV.GEMINI_API_KEY) {
-    try { return new Response(await geminiTTS(text, EDGE || VERCEL ? 30000 : 9200), { headers: { 'Content-Type': 'audio/wav', ...CACHE } }); }
+    try { return new Response(await geminiTTS(text, EDGE || VERCEL || CF ? 30000 : 9200), { headers: { 'Content-Type': 'audio/wav', ...CACHE } }); }
     catch (e) { console.error('[tts] gemini', e.status, e.detail || ''); return new Response('tts error', { status: e.status === 429 ? 429 : 502 }); }
   }
   return new Response('tts not configured', { status: 503 });

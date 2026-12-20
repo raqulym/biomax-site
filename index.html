@@ -1629,7 +1629,7 @@ async function tutor(text){
  hist.push({role:'user',content:text});
  const msgs=hist.map((m,i)=>i===0?{role:'user',content:'Сен — BioBot, BioMax AI платформасының мейірімді робот-зертханашы көмекшісісің. '+SYS()+'\nМессенджердегідей жауап бер: тек 2–3 қысқа, түсінікті сөйлем, ұзақ абзац пен тізім жазба. Негізгі терминдерді **қалың** етіп белгіле (екі жұлдызшамен), 1–2 орынды эмодзи қос, қажет болса өмірден қысқа мысал келтір. Үй тапсырмасын толық орындап берме. Сәлемдеспе — жауапты «Сәлем» сөзімен бастама, бірден мәселеге көш.\n\nОқушы: '+m.content}:m);
  const t=typing();mood('think');let d=null;
- try{const r=await ai(msgs,{...MODEL,cache:false,qa:more?undefined:{t:S.topic,q:isExplain(text)?'тақырып түйіні түсіндірме':text},onText:({text})=>{if(!d){t.remove();mood('talk');d=msg('','bot')}rich(d.bd,text);$('log').scrollTop=1e9}});
+ try{const r=await ai(msgs,{...MODEL,cache:false,qa:more?undefined:{t:S.topic,q:isExplain(text)?'Осы тақырыпты қысқа түсіндірші':text,n:tp().name,g:tp().g||S.grade,c:tp().code||'',b:tp().brief||''},onText:({text})=>{if(!d){t.remove();mood('talk');d=msg('','bot')}rich(d.bd,text);$('log').scrollTop=1e9}});
   if(!d){t.remove();d=msg('','bot')}rich(d.bd,r.text);voice(r.text);hist.push({role:'assistant',content:r.text});mood('happy',1800);addXP(2);mark('zerek',5);quick([['Түсінікті ✅',()=>answer('Түсінікті, рахмет!')],['Мысал келтірші 💡',()=>answer('Өмірден тағы бір мысал келтірші')],['Емтихан бастау 📝',()=>chipExam()]])}
  catch(e){t.remove();hist.pop();say(e&&e.code==='rate_limited'?'Сәл күте тұр, сұрақ тым көп болды.':'Қазір жауап бере алмадым. Қайта көр.','oops')}
 }
@@ -2245,7 +2245,7 @@ async function teacherLogin(){const pin=$('ltpin').value.trim();if(!pin){$('ltpi
   try{sessionStorage.setItem('jok','1')}catch(x){}
   try{sessionStorage.setItem('bz:in','1')}catch(x){}PROF={teacher:true,tv:2};store.set('profile',PROF);$('ltp').hidden=true;$('lteach').hidden=false;$('lterr').textContent='';$('login').close();showProfile()}
  catch(err){try{sessionStorage.removeItem('jpinv')}catch(x){}
-  $('lterr').textContent=err&&err.code==='denied'?'PIN-код қате. Оқушы болсаң, аты-жөніңмен кір.':err&&err.code==='nodb'?'Журнал сервері бапталмаған — мұғалім режимін тексеру мүмкін емес.':'Байланыс қатесі. Қайталап көріңіз.';$('ltpin').select()}
+  $('lterr').textContent=err&&err.code==='locked'?'Тым көп қате әрекет. 15 минуттан кейін қайта көріңіз.':err&&err.code==='denied'?'PIN-код қате. Оқушы болсаң, аты-жөніңмен кір.':err&&err.code==='nodb'?'Журнал сервері бапталмаған — мұғалім режимін тексеру мүмкін емес.':'Байланыс қатесі. Қайталап көріңіз.';$('ltpin').select()}
  finally{$('ltgo').disabled=false}}
 $('ltgo').onclick=teacherLogin;
 $('ltpin').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();teacherLogin()}});
@@ -2281,7 +2281,7 @@ $('jpinf').addEventListener('submit',async e=>{e.preventDefault();const pin=$('j
  await Promise.race([dbP,new Promise(r=>setTimeout(r,8000))]);
  if(!jdb){const h=await (window.BIOMAX_HEALTH||Promise.resolve({}));$('jperr').textContent=h.noFunctions?'Серверлік функциялар табылмады: сайт Drag & Drop арқылы жүктелген сияқты. GitHub немесе Netlify CLI арқылы қайта жариялаңыз (README).':(h.missing&&h.missing.length)?'Журнал бапталмаған. Жоқ айнымалылар: '+h.missing.join(', '):(h.warn&&h.warn.length)?h.warn.join('; '):'Журнал сервері бапталмаған.';return}
  try{await jdb.collection('journal').get();try{sessionStorage.setItem('jok','1')}catch(x){}$('jperr').textContent='';$('jour').classList.add('unlocked');$('jpin').value='';jStart()}
- catch(err){$('jperr').textContent=err&&err.code==='denied'?'PIN-код қате.':'Журналды оқу мүмкін болмады.';$('jpin').select()}});
+ catch(err){$('jperr').textContent=err&&err.code==='locked'?'Тым көп қате әрекет. 15 минуттан кейін қайта көріңіз.':err&&err.code==='denied'?'PIN-код қате.':'Журналды оқу мүмкін болмады.';$('jpin').select()}});
 
 $('jclose').onclick=()=>{$('jour').close()};$('jour').addEventListener('close',()=>{clearInterval(jTick);if(jUnsub){try{jUnsub()}catch(e){}jUnsub=null}});
 $('jref').onclick=()=>jLoad();$('jcode').addEventListener('input',jRender);

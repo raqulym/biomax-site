@@ -1,6 +1,6 @@
 /* Диагностика: GET /api/ai-test?pin=TEACHER_PIN
    Claude мен бірнеше Gemini моделін ҚАТАР (параллель) тексереді, әрқайсысына 8 с беріледі — 10 с шегінен аспайды. */
-import { json, ENV, timed } from './_util.js';
+import { json, ENV, timed, checkPin, pinResp } from './_util.js';
 import { geminiOnce } from './chat.js';
 import { geminiTTS } from './tts.js';
 
@@ -18,8 +18,7 @@ async function probe(fn) {
   }
 }
 export async function GET(req) {
-  const pin = new URL(req.url).searchParams.get('pin') || '';
-  if (!ENV.TEACHER_PIN || pin !== ENV.TEACHER_PIN) return json({ error: 'denied' }, 401);
+  { const st = await checkPin(req); if (st !== 'ok') return pinResp(st); }
   const jobs = {};
   if (ENV.ANTHROPIC_API_KEY) jobs['claude: ' + (ENV.ANTHROPIC_MODEL || 'claude-sonnet-4-20250514')] = probe(async () => {
     const r = await timed('https://api.anthropic.com/v1/messages', { method: 'POST', headers: { 'x-api-key': ENV.ANTHROPIC_API_KEY, 'anthropic-version': '2023-06-01', 'content-type': 'application/json' },

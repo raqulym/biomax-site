@@ -4,7 +4,7 @@
      • Оқушы: POST (жіберу) және GET ?tickets=... — тек өз хабарламалары (кездейсоқ id арқылы; басқалардың пікірін көре алмайды).
      • Мұғалім: GET ?pin=..., PATCH (күй/санат/жауап), GET ?pin=...&ai=1 (ЖИ талдауы) — тек TEACHER_PIN арқылы.
    Анонимді пікірде аты-жөні, сынып әрпі, коды, құрылғы идентификаторы МҮЛДЕМ сақталмайды. */
-import { json, originOk, ENV } from './_util.js';
+import { json, originOk, ENV, checkPin, pinResp } from './_util.js';
 import { geminiOnce } from './chat.js';
 
 const URL_ = () => ENV.UPSTASH_REDIS_REST_URL || ENV.KV_REST_API_URL;
@@ -20,7 +20,7 @@ async function redis(cmd) {
   return (await r.json()).result;
 }
 const txt = (v, n) => String(v ?? '').replace(/[\u0000-\u0008\u000B-\u001F]/g, '').trim().slice(0, n);
-const okPin = u => !!ENV.TEACHER_PIN && (u.searchParams.get('pin') || '') === ENV.TEACHER_PIN;
+
 async function hash(s) { const d = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s)); return [...new Uint8Array(d)].slice(0, 12).map(b => b.toString(16).padStart(2, '0')).join(''); }
 async function all() {
   const arr = (await redis(['HGETALL', KEY])) || [];
@@ -79,7 +79,7 @@ export async function GET(req) {
     const items = vals.map(v => { try { const r = JSON.parse(v); return { id: r.id, t: r.t, type: r.type, status: r.status, reply: r.reply, replyAt: r.replyAt, text: r.text || r.improve || r.feature || '' }; } catch { return null; } }).filter(Boolean);
     return json({ items });
   }
-  if (!okPin(u)) return json({ error: 'denied' }, 401);
+  { const st = await checkPin(req); if (st !== 'ok') return pinResp(st); }
   const items = await all();
   /* Анонимдер: мұғалімнің интерфейсіне де жеке дерек берілмейді (сақталмайды да) */
   const safe = items.map(r => (r.anon ? { ...r, name: undefined, cls: undefined, code: undefined } : r));
@@ -91,7 +91,7 @@ export async function GET(req) {
 export async function PATCH(req) {
   if (!originOk(req)) return json({ error: 'forbidden' }, 403);
   const u = new URL(req.url);
-  if (!okPin(u)) return json({ error: 'denied' }, 401);
+  { const st = await checkPin(req); if (st !== 'ok') return pinResp(st); }
   const b = await req.json().catch(() => null);
   const id = txt(b?.id, 40).replace(/[^\w-]/g, '');
   const cur = id && (await redis(['HGET', KEY, id]));

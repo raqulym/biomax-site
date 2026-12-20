@@ -3,7 +3,7 @@
    • Оқушы: POST — өз құрылғысының қорытындысын жібереді (uid бойынша; басқалардың деректерін оқи алмайды).
    • Мұғалім: GET ?pin=... — барлық оқушылар (TEACHER_PIN). DELETE ?pin=...&uid=... — бір жазбаны өшіру.
    Сандар тек оқушы құрылғысындағы нақты әрекеттерден (меңгеру, тест, қате, олимпиада, XP) есептеледі. */
-import { json, originOk, ENV } from './_util.js';
+import { json, originOk, ENV, checkPin, pinResp } from './_util.js';
 
 const URL_ = () => ENV.UPSTASH_REDIS_REST_URL || ENV.KV_REST_API_URL;
 const TOKEN = () => ENV.UPSTASH_REDIS_REST_TOKEN || ENV.KV_REST_API_TOKEN;
@@ -16,7 +16,7 @@ async function redis(cmd) {
 }
 const txt = (v, n) => String(v ?? '').replace(/[\u0000-\u001F]/g, '').trim().slice(0, n);
 const num = (v, min, max) => Math.max(min, Math.min(max, Number(v) || 0));
-const okPin = u => !!ENV.TEACHER_PIN && (u.searchParams.get('pin') || '') === ENV.TEACHER_PIN;
+
 
 export async function POST(req) {
   if (!originOk(req)) return json({ error: 'forbidden' }, 403);
@@ -50,7 +50,7 @@ export async function GET(req) {
   if (!originOk(req)) return json({ error: 'forbidden' }, 403);
   if (!URL_() || !TOKEN()) return json({ error: 'no_store' }, 503);
   const u = new URL(req.url);
-  if (!okPin(u)) return json({ error: 'denied' }, 401);
+  { const st = await checkPin(req); if (st !== 'ok') return pinResp(st); }
   const arr = (await redis(['HGETALL', KEY])) || [];
   const items = []; for (let i = 0; i < arr.length; i += 2) { try { items.push(JSON.parse(arr[i + 1])); } catch {} }
   return json({ items });
@@ -59,7 +59,7 @@ export async function GET(req) {
 export async function DELETE(req) {
   if (!originOk(req)) return json({ error: 'forbidden' }, 403);
   const u = new URL(req.url);
-  if (!okPin(u)) return json({ error: 'denied' }, 401);
+  { const st = await checkPin(req); if (st !== 'ok') return pinResp(st); }
   const uid = txt(u.searchParams.get('uid'), 64).replace(/[^\w-]/g, '');
   if (!uid) return json({ error: 'bad_uid' }, 400);
   await redis(['HDEL', KEY, uid]);

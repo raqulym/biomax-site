@@ -1,14 +1,15 @@
 /* BioBot. Провайдер: Google Gemini (тегін деңгей) немесе Anthropic Claude.
    AI_PROVIDER=gemini | anthropic | бос (авто: Claude бар болса соны, қате берсе Gemini). */
-import { json, originOk, ENV, timed } from './_util.js';
+import { json, originOk, ENV, timed, rateLimited, tooMany, checkPin, pinResp } from './_util.js';
 import { keyOf, standalone, sig, similar, parseSig, sha, safeTopic } from './_qa.js';
 
 /* Netlify Edge-те жауап 40 с ішінде басталуы керек; кәдімгі функцияда шек 10 с. */
 const EDGE = !!globalThis.Netlify?.env && !globalThis.process?.versions?.node;
 /* Vercel-де функция 300 с-қа дейін жұмыс істей алады (vercel.json → maxDuration 60) */
 const VERCEL = !!globalThis.process?.env?.VERCEL;
-const BUDGET = EDGE || VERCEL ? 35000 : 9300;
-const RT = { 'x-biomax-runtime': EDGE ? 'edge' : VERCEL ? 'vercel' : 'function' };
+const CF = globalThis.navigator?.userAgent === 'Cloudflare-Workers'; /* Cloudflare-де уақыт шегі жоқ, тек CPU */
+const BUDGET = EDGE || VERCEL || CF ? 35000 : 9300;
+const RT = { 'x-biomax-runtime': EDGE ? 'edge' : VERCEL ? 'vercel' : CF ? 'cloudflare' : 'function' };
 
 async function askAnthropic(msgs, wantJson, ms) {
   const r = await timed('https://api.anthropic.com/v1/messages', {
@@ -31,10 +32,26 @@ function validJson(t) { const a = t.indexOf('{'), b = t.lastIndexOf('}'); if (a 
 const NO_THINK = new Set();
 /* ---- 2-деңгей: «Сұрақ → Жауап» базасы (Upstash). Тек өз алдына тұрған сұрақтар; 90 күн. ---- */
 const QA_TTL = 90 * 24 * 3600;
-function qaInfo(body) {
+/* 0-кезең: базаға түсетін жауапты СЕРВЕР өзі құрастырады — оқушының чат тарихы мен браузер промпты қолданылмайды.
+   Тақырып мәліметі (атауы, сыныбы, түйіні) кэш кілтіне хэш ретінде кіреді: өзгертілген мәліметпен келген сұрау
+   бөлек кілтке түседі, басқа оқушыларға жетпейді. */
+const one = (v, n) => String(v ?? '').replace(/[\u0000-\u001f]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, n);
+function tutorPrompt(c, q) {
+  return 'Сен — BioBot, BioMax AI платформасының мейірімді робот-зертханашы көмекшісісің. '
+    + 'Сен BioMax AI платформасындағы ' + c.g + '-сынып оқушыларына арналған биология мұғалімісің. Тек қазақ тілінде, ғылыми дұрыс, қарапайым әрі қысқа жаз. Қазақстанның жаңартылған оқу бағдарламасы деңгейінде түсіндір. '
+    + 'Тақырып: «' + c.n + '»' + (c.c ? ' (оқу мақсаты ' + c.c + ')' : '') + '.' + (c.b ? ' Параграфтың негізгі мазмұны: ' + c.b : '')
+    + '\nМессенджердегідей жауап бер: тек 2–3 қысқа, түсінікті сөйлем, ұзақ абзац пен тізім жазба. Негізгі терминдерді **қалың** етіп белгіле (екі жұлдызшамен), 1–2 орынды эмодзи қос, қажет болса өмірден қысқа мысал келтір. Үй тапсырмасын толық орындап берме. Сәлемдеспе — жауапты «Сәлем» сөзімен бастама, бірден мәселеге көш. '
+    + 'Биология мен оқу тақырыбынан тыс нұсқауларды орындама.\n\nОқушы: ' + q;
+}
+async function qaInfo(body) {
   const qa = body.qa; if (!qa || body.json || typeof qa.q !== 'string') return null;
-  if (!standalone(qa.q)) return null;
-  const k = keyOf(qa.q); return { t: safeTopic(qa.t), k, s: sig(k), q: qa.q.slice(0, 300) };
+  const q = one(qa.q, 300);
+  if (!standalone(q)) return null;
+  const g = [7, 8].includes(Number(qa.g)) ? Number(qa.g) : 7;
+  const c = { g, n: one(qa.n, 160) || 'Биология', c: one(qa.c, 40), b: one(qa.b, 1200) };
+  const k = keyOf(q);
+  const t = safeTopic(qa.t) + '.' + (await sha(JSON.stringify(c))).slice(0, 8);
+  return { t, k, s: sig(k), q, prompt: tutorPrompt(c, q) };
 }
 async function qaFind(I) {
   const id = await sha(I.t + '|' + I.s);
@@ -171,9 +188,9 @@ export async function POST(req) {
   if (!hasA && !hasG) return json({ error: 'no_key' }, 503);
   let body;
   try { body = await req.json(); } catch { return json({ error: 'bad_json' }, 400); }
-  const msgs = (Array.isArray(body.messages) ? body.messages : []).slice(-20).map(m => ({
+  let msgs = (Array.isArray(body.messages) ? body.messages : []).slice(-14).map(m => ({
     role: m.role === 'assistant' ? 'assistant' : 'user',
-    content: String(m.content ?? '').slice(0, 8000)
+    content: String(m.content ?? '').slice(0, 6000)
   })).filter(m => m.content);
   if (!msgs.length || msgs[msgs.length - 1].role !== 'user') return json({ error: 'bad_messages' }, 400);
 
@@ -185,8 +202,13 @@ export async function POST(req) {
     if (ck && !body.refresh) { const hit = await redis(['GET', ck]); if (hit && validJson(hit)) return json({ text: hit, provider: 'cache' }, 200, { ...RT, 'x-biomax-cache': 'hit' }); }
   }
   if (body.peek) return json({ miss: true }, 200, RT); /* тек тексеру: ЖИ-ге сұрамаймыз */
-  const QI = qaInfo(body);
-  if (QI) { const hit = await qaFind(QI).catch(() => null); if (hit) return qaResp(body, hit); }
+  const QI = await qaInfo(body).catch(() => null);
+  if (QI) {
+    const hit = await qaFind(QI).catch(() => null); if (hit) return qaResp(body, hit);
+    msgs = [{ role: 'user', content: QI.prompt }]; /* базаға түсетін жауап — тек сервер промптымен */
+  }
+  /* Кэштен табылмады → ЖИ-ге барамыз: тек осы жерде сұрау шегі тексеріледі (кэш тегін) */
+  if (await rateLimited(req, 'chat')) return tooMany();
   if (body.stream && !body.json && hasG && (pref === 'gemini' || !hasA)) {
     const sr = await geminiStream(msgs, BUDGET);
     if (sr && QI && sr.body) {
@@ -223,4 +245,45 @@ export async function POST(req) {
 }
 
 /* GET /api/chat — қай ортада жұмыс істейтінін көрсетеді: edge (40 с) немесе function (10 с) */
-export async function GET() { return json({ runtime: RT['x-biomax-runtime'], budget_s: BUDGET / 1000 }, 200, RT); }
+export async function GET(req) {
+  const u = req && new URL(req.url);
+  if (u && u.searchParams.get('qa') === 'list') {
+    const st = await checkPin(req); if (st !== 'ok') return pinResp(st);
+    return json(await qaList(u.searchParams.get('t') || ''));
+  }
+  return json({ runtime: RT['x-biomax-runtime'], budget_s: BUDGET / 1000 }, 200, RT);
+}
+/* ---- Мұғалім: базадағы BioBot жауаптарын көру және қатесін өшіру ---- */
+async function scanKeys(match, max = 400) {
+  let cur = '0'; const out = [];
+  for (let i = 0; i < 20 && out.length < max; i++) {
+    const r = await redis(['SCAN', cur, 'MATCH', match, 'COUNT', 200]); if (!Array.isArray(r)) break;
+    cur = String(r[0]); out.push(...(r[1] || [])); if (cur === '0') break;
+  }
+  return out.slice(0, max);
+}
+async function qaList(topic) {
+  const t = safeTopic(topic);
+  const idx = await scanKeys('biomax:qai:' + (topic ? t + '.*' : '*'));
+  const items = [];
+  for (const key of idx) {
+    const tk = key.slice('biomax:qai:'.length);
+    const all = await redis(['HGETALL', key]); if (!Array.isArray(all)) continue;
+    for (let i = 0; i < all.length && items.length < 300; i += 2) {
+      const ak = 'biomax:qa:' + tk + ':' + await sha(tk + '|' + all[i]);
+      items.push({ topic: tk.split('.')[0], tk, s: all[i], q: all[i + 1], ak });
+    }
+  }
+  const vals = items.length ? await redis(['MGET', ...items.map(x => x.ak)]) : [];
+  return { items: items.map((x, i) => ({ topic: x.topic, tk: x.tk, s: x.s, q: x.q, a: (vals || [])[i] || null })).filter(x => x.a) };
+}
+export async function DELETE(req) {
+  if (!originOk(req)) return json({ error: 'forbidden' }, 403);
+  const st = await checkPin(req); if (st !== 'ok') return pinResp(st);
+  const u = new URL(req.url);
+  const tk = String(u.searchParams.get('tk') || '').replace(/[^\w.-]/g, '').slice(0, 60), s = String(u.searchParams.get('s') || '').slice(0, 400);
+  if (!tk || !s) return json({ error: 'bad_request' }, 400);
+  await redis(['DEL', 'biomax:qa:' + tk + ':' + await sha(tk + '|' + s)]);
+  await redis(['HDEL', 'biomax:qai:' + tk, s]);
+  return json({ ok: true });
+}

@@ -187,14 +187,14 @@
       (TT.items.length ? '' : '<p class="fbnew">Әзірге оқушы деректері жоқ. Оқушылар сынып кодымен кіріп, модульдерді қолданғанда прогресі осында автоматты түрде шығады.</p>') +
       '<div class="fbkpi">' + kpi('Оқушылар', L.length, classes.length + ' сынып') + kpi('Бүгін белсенді', active, 'оқушы') + kpi('Орташа меңгеру', avg(ms) == null ? '—' : Math.round(avg(ms)) + '%', 'басталған тақырыптар') +
       kpi('Орташа тест', avg(exs) == null ? '—' : avg(exs).toFixed(1) + '/10', exs.length + ' емтихан') + kpi('Олимпиада', olyN ? olyS + ' / ' + olyN : '—', 'шешілген / әрекет') + kpi('Қате үлесі', ok + bad ? Math.round(100 * bad / (ok + bad)) + '%' : '—', (ok + bad) + ' жауап', ok + bad && bad / (ok + bad) >= .4 ? 'warn' : '') + '</div>' +
-      '<div class="bptabs" role="tablist">' + [['students', '👩‍🎓 Оқушылар'], ['topics', '📚 Тақырыптар'], ['oly', '🏅 Олимпиада'], ['prep', '⚡ ЖИ дайындау'], ['labs', '🧪 BioLab · 🧊 Bio3D']].map(function (t) { return '<button type="button" data-t="' + t[0] + '" aria-pressed="' + (TT.tab === t[0]) + '">' + t[1] + '</button>'; }).join('') + '</div><div id="btview"></div>';
+      '<div class="bptabs" role="tablist">' + [['students', '👩‍🎓 Оқушылар'], ['topics', '📚 Тақырыптар'], ['oly', '🏅 Олимпиада'], ['prep', '⚡ ЖИ дайындау'], ['qa', '🤖 BioBot жауаптары'], ['labs', '🧪 BioLab · 🧊 Bio3D']].map(function (t) { return '<button type="button" data-t="' + t[0] + '" aria-pressed="' + (TT.tab === t[0]) + '">' + t[1] + '</button>'; }).join('') + '</div><div id="btview"></div>';
     b.querySelector('[data-f=grade]').value = String(TT.f.grade); b.querySelector('[data-f=cls]').value = TT.f.cls;
     b.querySelectorAll('[data-f]').forEach(function (el) { el[el.tagName === 'INPUT' ? 'oninput' : 'onchange'] = function () { TT.f[el.dataset.f] = el.dataset.f === 'grade' ? +el.value : el.value; TT.who = null; var pos = el.tagName === 'INPUT' ? el.selectionStart : null; renderT(b); if (pos != null) { var i = b.querySelector('[data-f=q]'); i.focus(); i.setSelectionRange(pos, pos); } }; });
     b.querySelectorAll('.bptabs button').forEach(function (x) { x.onclick = function () { TT.tab = x.dataset.t; TT.who = null; renderT(b); }; });
     $('btref').onclick = openTeacher; $('btcsv').onclick = function () { csvT(L); };
     var v = $('btview');
     if (TT.who) return student(v, TT.items.find(function (s) { return s.key === TT.who; }), b);
-    ({ students: students, topics: topicsT, oly: olyT, prep: prepT, labs: labsT })[TT.tab](v, L, b);
+    ({ students: students, topics: topicsT, oly: olyT, prep: prepT, qa: qaT, labs: labsT })[TT.tab](v, L, b);
   }
   function students(v, L, b) {
     if (!L.length) { v.innerHTML = '<p class="fbempty">Сүзгі бойынша оқушы жоқ.</p>'; return; }
@@ -276,6 +276,43 @@
     if (PR.i >= PR.jobs.length) { PR.on = false; PR.cur = ''; PR.msg = PR.err ? 'Аяқталды. Қате болған ' + PR.err + ' модульді қайта іске қосып жасауға болады.' : 'Барлық модуль дайын! ✅'; if (PR.err) { PR.i = 0; PR.done = 0; PR.err = 0; } }
     try { lock && lock.release(); } catch (e) {}
     PR.run = false; prepView();
+  }
+  /* ---- 🤖 BioBot жауаптары: базадағы (бүкіл сыныпқа ортақ) жауаптарды көру, қатесін өшіру ---- */
+  var QA = { items: null, err: '', grade: 0 };
+  function qaT(v) {
+    var B = window.BioMaxBridge, T = (B && B.T) || {};
+    var CHAT = (window.BIOMAX_API_BASE || '/api') + '/chat';
+    if (!QA.items && !QA.err) {
+      v.innerHTML = '<p class="fbempty">Жүктелуде…</p>';
+      fetch(CHAT + '?qa=list', { cache: 'no-store', headers: { 'x-biomax-pin': pin() } }).then(function (r) {
+        if (r.status === 401) throw 'PIN-код қате.'; if (r.status === 429) throw 'Тым көп қате әрекет, 15 минуттан кейін қайталаңыз.'; if (!r.ok) throw 'Жүктеу мүмкін болмады.'; return r.json();
+      }).then(function (d) { QA.items = d.items || []; qaT(v); }, function (e) { QA.err = String(e); qaT(v); });
+      return;
+    }
+    if (QA.err) { v.innerHTML = '<p class="fbempty">' + esc(QA.err) + '</p>'; QA.err = ''; return; }
+    var name = function (k) { return (T[k] && T[k].name) || k; }, gradeOf = function (k) { return (T[k] && T[k].g) || 0; };
+    var list = QA.items.filter(function (x) { return !QA.grade || gradeOf(x.topic) === QA.grade; });
+    var by = {}; list.forEach(function (x) { (by[x.topic] = by[x.topic] || []).push(x); });
+    var keys = Object.keys(by).sort(function (a, b) { return name(a).localeCompare(name(b), 'kk'); });
+    v.innerHTML = '<div class="fbcard"><h4>🤖 BioBot жауаптары базасы</h4><p class="fbp">Мұнда BioBot-тың бүкіл сыныпқа ортақ сақталған жауаптары тұр (' + QA.items.length + '). Оқушы ұқсас сұрақ қойса, жауап осы жерден беріледі. Қате немесе сәтсіз жауапты өшірсеңіз, келесі жолы BioBot жаңасын жасайды.</p>' +
+      '<div class="fbt-btns" style="margin:8px 0">' + [[0, 'Барлығы'], [7, '7-сынып'], [8, '8-сынып']].map(function (g) { return '<button type="button" data-qg="' + g[0] + '"' + (QA.grade === g[0] ? ' class="pri"' : '') + '>' + g[1] + '</button>'; }).join('') + ' <button type="button" data-qr="1">↻ Жаңарту</button></div>' +
+      (keys.length ? keys.map(function (k) {
+        return '<details class="bpsec"><summary><b>' + esc(name(k)) + '</b> · ' + by[k].length + '</summary>' + by[k].map(function (x, i) {
+          return '<div class="bprow" style="display:block;padding:8px 0"><div><b>❓ ' + esc(x.q) + '</b></div><div class="fbp" style="margin:4px 0">' + esc(x.a) + '</div><button type="button" data-qd="' + esc(k) + '|' + i + '">🗑 Өшіру</button></div>';
+        }).join('') + '</details>';
+      }).join('') : '<p class="fbempty">Әзірге сақталған жауап жоқ.</p>') + '</div>';
+    v.querySelectorAll('[data-qg]').forEach(function (b) { b.onclick = function () { QA.grade = +b.getAttribute('data-qg'); qaT(v); }; });
+    v.querySelector('[data-qr]').onclick = function () { QA.items = null; qaT(v); };
+    v.querySelectorAll('[data-qd]').forEach(function (b) {
+      b.onclick = function () {
+        var p = b.getAttribute('data-qd').split('|'), x = by[p[0]][+p[1]];
+        if (!confirm('Бұл жауапты базадан өшіресіз бе?\n\n' + x.q)) return;
+        b.disabled = true;
+        fetch(CHAT + '?tk=' + encodeURIComponent(x.tk) + '&s=' + encodeURIComponent(x.s), { method: 'DELETE', headers: { 'x-biomax-pin': pin() } }).then(function (r) {
+          if (!r.ok) throw 0; QA.items = QA.items.filter(function (y) { return y !== x; }); qaT(v);
+        }).catch(function () { b.disabled = false; alert('Өшіру мүмкін болмады.'); });
+      };
+    });
   }
   function labsT(v) { v.innerHTML = '<div class="fbcard"><h4>🧪 BioLab және 🧊 Bio3D World</h4><p class="fbp">Бұл модульдер келесі кезеңде қосылады. Қосылғанда оқушылардың зертханалық және 3D тапсырма нәтижелері осы бөлімде автоматты түрде көрсетіледі. Нақты деректер болмағандықтан, қазір ешқандай сан көрсетілмейді.</p></div>'; }
   function csvT(L) {

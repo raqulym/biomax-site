@@ -1,5 +1,5 @@
 /* Live журнал: Upstash Redis (немесе Vercel KV) REST арқылы. Жазу — әр оқушы өз жазбасын; оқу — тек TEACHER_PIN арқылы. */
-import { json, originOk, ENV } from './_util.js';
+import { json, originOk, ENV, checkPin, pinResp, rateLimited, tooMany } from './_util.js';
 
 const URL_ = () => ENV.UPSTASH_REDIS_REST_URL || ENV.KV_REST_API_URL;
 const TOKEN = () => ENV.UPSTASH_REDIS_REST_TOKEN || ENV.KV_REST_API_TOKEN;
@@ -38,10 +38,8 @@ export async function GET(req) {
   if (!URL_() || !TOKEN()) return json({ error: 'no_store' }, 503);
   const u = new URL(req.url);
   /* Оқушы кірерде сынып кодын тексеру: GET /api/journal?code=... → {ok} (кодтардың тізімі ашылмайды) */
-  if (u.searchParams.has('code')) return json({ ok: CODES().includes(String(u.searchParams.get('code')).trim().toUpperCase()) });
-  const want = ENV.TEACHER_PIN;
-  const pin = u.searchParams.get('pin') || '';
-  if (!want || pin !== want) return json({ error: 'denied' }, 401);
+  if (u.searchParams.has('code')) { if (await rateLimited(req, 'code')) return tooMany(); return json({ ok: CODES().includes(String(u.searchParams.get('code')).trim().toUpperCase()) }); }
+  const st = await checkPin(req); if (st !== 'ok') return pinResp(st);
   const arr = (await redis(['HGETALL', KEY])) || [];
   const rows = [];
   for (let i = 0; i < arr.length; i += 2) { try { rows.push({ id: arr[i], ...JSON.parse(arr[i + 1]) }); } catch {} }
@@ -51,8 +49,7 @@ export async function GET(req) {
 /* Мұғалім жаңа оқу жылында журналды тазалай алады: DELETE /api/journal?pin=... */
 export async function DELETE(req) {
   if (!originOk(req)) return json({ error: 'forbidden' }, 403);
-  const want = ENV.TEACHER_PIN, pin = new URL(req.url).searchParams.get('pin') || '';
-  if (!want || pin !== want) return json({ error: 'denied' }, 401);
+  const st = await checkPin(req); if (st !== 'ok') return pinResp(st);
   await redis(['DEL', KEY]);
   return json({ ok: true });
 }

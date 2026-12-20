@@ -1,6 +1,6 @@
 /* Сөйлеуді мәтінге айналдыру (қазақша): браузер жазған WAV аудионы Gemini-ге жібереміз.
    iPhone-да Apple қазақ тілін танымайды, сондықтан тану серверде жүреді. */
-import { json, originOk, ENV, timed } from './_util.js';
+import { json, originOk, ENV, timed, rateLimited, tooMany } from './_util.js';
 
 export async function POST(req) {
   if (!originOk(req)) return json({ error: 'forbidden' }, 403);
@@ -9,6 +9,7 @@ export async function POST(req) {
   const audio = String(b?.audio || '');
   if (audio.length < 2000) return json({ text: '' });
   if (audio.length > 4_000_000) return json({ error: 'too_long' }, 413);
+  if (await rateLimited(req, 'stt')) return tooMany();
   const models = [...new Set([ENV.GEMINI_STT_MODEL || ENV.GEMINI_MODEL || 'gemini-flash-lite-latest', 'gemini-flash-lite-latest'])];
   let last = 0;
   for (const model of models) {
