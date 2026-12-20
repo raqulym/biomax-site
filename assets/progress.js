@@ -278,7 +278,17 @@
     PR.run = false; prepView();
   }
   /* ---- 🤖 BioBot жауаптары: базадағы (бүкіл сыныпқа ортақ) жауаптарды көру, қатесін өшіру ---- */
-  var QA = { items: null, err: '', grade: 0 };
+  var QA = { items: null, err: '', grade: 0, stats: null };
+  function mb(b) { return b < 1048576 ? Math.max(1, Math.round(b / 1024)) + ' КБ' : (b / 1048576).toFixed(1) + ' МБ'; }
+  function bindClean(v) {
+    var b = $('qaclean'); if (!b) return;
+    b.onclick = function () {
+      if (!confirm('Ескі форматтағы (0-кезеңге дейінгі) жазбаларды өшіріп, қалғандарын мерзімсіз сақтайсыз ба?')) return;
+      var CHAT = (window.BIOMAX_API_BASE || '/api') + '/chat';
+      b.disabled = true; b.textContent = 'Тазалануда…';
+      fetch(CHAT + '?admin=cleanup', { method: 'DELETE', headers: { 'x-biomax-pin': pin() } }).then(function (r) { if (!r.ok) throw 0; return r.json(); }).then(function (d) { alert('Өшірілді: ' + d.removed + ' · сақталды: ' + d.kept); QA.items = null; QA.stats = null; qaT(v); }).catch(function () { alert('Тазалау мүмкін болмады.'); b.disabled = false; b.textContent = '🧹 Тазалау'; });
+    };
+  }
   function qaT(v) {
     var B = window.BioMaxBridge, T = (B && B.T) || {};
     var CHAT = (window.BIOMAX_API_BASE || '/api') + '/chat';
@@ -287,23 +297,28 @@
       fetch(CHAT + '?qa=list', { cache: 'no-store', headers: { 'x-biomax-pin': pin() } }).then(function (r) {
         if (r.status === 401) throw 'PIN-код қате.'; if (r.status === 429) throw 'Тым көп қате әрекет, 15 минуттан кейін қайталаңыз.'; if (!r.ok) throw 'Жүктеу мүмкін болмады.'; return r.json();
       }).then(function (d) { QA.items = d.items || []; qaT(v); }, function (e) { QA.err = String(e); qaT(v); });
+      fetch(CHAT + '?admin=stats', { cache: 'no-store', headers: { 'x-biomax-pin': pin() } }).then(function (r) { return r.ok ? r.json() : null; }).then(function (d) { QA.stats = d; var e = $('qastat'); if (e && d) { e.innerHTML = statHTML(d); bindClean(v); } }).catch(function () {});
       return;
     }
     if (QA.err) { v.innerHTML = '<p class="fbempty">' + esc(QA.err) + '</p>'; QA.err = ''; return; }
     var name = function (k) { return (T[k] && T[k].name) || k; }, gradeOf = function (k) { return (T[k] && T[k].g) || 0; };
     var list = QA.items.filter(function (x) { return !QA.grade || gradeOf(x.topic) === QA.grade; });
     var by = {}; list.forEach(function (x) { (by[x.topic] = by[x.topic] || []).push(x); });
-    var keys = Object.keys(by).sort(function (a, b) { return name(a).localeCompare(name(b), 'kk'); });
-    v.innerHTML = '<div class="fbcard"><h4>🤖 BioBot жауаптары базасы</h4><p class="fbp">Мұнда BioBot-тың бүкіл сыныпқа ортақ сақталған жауаптары тұр (' + QA.items.length + '). Оқушы ұқсас сұрақ қойса, жауап осы жерден беріледі. Қате немесе сәтсіз жауапты өшірсеңіз, келесі жолы BioBot жаңасын жасайды.</p>' +
+    var bad = function (k) { return by[k].reduce(function (n, x) { return n + (x.bad || 0); }, 0); };
+    var keys = Object.keys(by).sort(function (a, b) { return bad(b) - bad(a) || name(a).localeCompare(name(b), 'kk'); });
+    function statHTML(d) { return '📦 Базада: <b>' + d.answers + '</b> жауап, <b>' + d.modules + '</b> модуль · ' + mb(d.bytes) + ' (тегін 256 МБ-тың ' + d.pct + '%)' + (d.legacy ? ' · ескі форматтағы жазба: ' + d.legacy + ' <button type="button" id="qaclean">🧹 Тазалау</button>' : ''); }
+    var flagged = QA.items.filter(function (x) { return x.bad > 0; }).length;
+    v.innerHTML = '<div class="fbcard"><h4>🤖 BioBot жауаптары базасы</h4><p class="fbp" id="qastat">' + (QA.stats ? statHTML(QA.stats) : '📦 Көлемі есептелуде…') + '</p>' + (flagged ? '<p class="fbp">👎 Оқушылар қате деп белгілегені: <b>' + flagged + '</b> — тізімнің басында.</p>' : '') + '<p class="fbp">Мұнда BioBot-тың бүкіл сыныпқа ортақ сақталған жауаптары тұр (' + QA.items.length + '). Оқушы ұқсас сұрақ қойса, жауап осы жерден беріледі. Қате немесе сәтсіз жауапты өшірсеңіз, келесі жолы BioBot жаңасын жасайды.</p>' +
       '<div class="fbt-btns" style="margin:8px 0">' + [[0, 'Барлығы'], [7, '7-сынып'], [8, '8-сынып']].map(function (g) { return '<button type="button" data-qg="' + g[0] + '"' + (QA.grade === g[0] ? ' class="pri"' : '') + '>' + g[1] + '</button>'; }).join('') + ' <button type="button" data-qr="1">↻ Жаңарту</button></div>' +
       (keys.length ? keys.map(function (k) {
-        return '<details class="bpsec"><summary><b>' + esc(name(k)) + '</b> · ' + by[k].length + '</summary>' + by[k].map(function (x, i) {
-          return '<div class="bprow" style="display:block;padding:8px 0"><div><b>❓ ' + esc(x.q) + '</b></div><div class="fbp" style="margin:4px 0">' + esc(x.a) + '</div><button type="button" data-qd="' + esc(k) + '|' + i + '">🗑 Өшіру</button></div>';
+        var nb = by[k].filter(function (x) { return x.bad; }).length;
+        return '<details class="bpsec"' + (nb ? ' open' : '') + '><summary><b>' + esc(name(k)) + '</b> · ' + by[k].length + (nb ? ' · 👎 ' + nb : '') + '</summary>' + by[k].map(function (x, i) {
+          return '<div class="bprow" style="display:block;padding:8px 0"><div>' + (x.bad ? '<span class="bpst s-review">👎 ' + x.bad + '</span> ' : '') + '<b>❓ ' + esc(x.q) + '</b></div><div class="fbp" style="margin:4px 0">' + esc(x.a) + '</div><button type="button" data-qd="' + esc(k) + '|' + i + '">🗑 Өшіру</button></div>';
         }).join('') + '</details>';
       }).join('') : '<p class="fbempty">Әзірге сақталған жауап жоқ.</p>') + '</div>';
     v.querySelectorAll('[data-qg]').forEach(function (b) { b.onclick = function () { QA.grade = +b.getAttribute('data-qg'); qaT(v); }; });
-    v.querySelector('[data-qr]').onclick = function () { QA.items = null; qaT(v); };
-    v.querySelectorAll('[data-qd]').forEach(function (b) {
+    v.querySelector('[data-qr]').onclick = function () { QA.items = null; QA.stats = null; qaT(v); };
+    bindClean(v);    v.querySelectorAll('[data-qd]').forEach(function (b) {
       b.onclick = function () {
         var p = b.getAttribute('data-qd').split('|'), x = by[p[0]][+p[1]];
         if (!confirm('Бұл жауапты базадан өшіресіз бе?\n\n' + x.q)) return;

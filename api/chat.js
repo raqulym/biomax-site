@@ -31,7 +31,7 @@ function validJson(t) { const a = t.indexOf('{'), b = t.lastIndexOf('}'); if (a 
 
 const NO_THINK = new Set();
 /* ---- 2-деңгей: «Сұрақ → Жауап» базасы (Upstash). Тек өз алдына тұрған сұрақтар; 90 күн. ---- */
-const QA_TTL = 90 * 24 * 3600;
+/* 1-кезең: база шексіз сақталады (мерзімі жоқ). Қате жауапты мұғалім кабинеттен өшіреді. */
 /* 0-кезең: базаға түсетін жауапты СЕРВЕР өзі құрастырады — оқушының чат тарихы мен браузер промпты қолданылмайды.
    Тақырып мәліметі (атауы, сыныбы, түйіні) кэш кілтіне хэш ретінде кіреді: өзгертілген мәліметпен келген сұрау
    бөлек кілтке түседі, басқа оқушыларға жетпейді. */
@@ -56,7 +56,7 @@ async function qaInfo(body) {
 async function qaFind(I) {
   const id = await sha(I.t + '|' + I.s);
   let a = await redis(['GET', 'biomax:qa:' + I.t + ':' + id]);
-  if (a) return { text: a, how: 'exact' };
+  if (a) return { text: a, how: 'exact', s: I.s };
   const all = await redis(['HGETALL', 'biomax:qai:' + I.t]); /* [sig, q, sig, q, …] */
   if (!Array.isArray(all) || !all.length) return null;
   let best = null, bs = 0;
@@ -64,21 +64,22 @@ async function qaFind(I) {
   const need = I.k.toks.length >= 3 ? 0.67 : 0.99; /* қысқа сұрақта тек толық сәйкестік */
   if (!best || bs < need) return null;
   a = await redis(['GET', 'biomax:qa:' + I.t + ':' + await sha(I.t + '|' + best)]);
-  return a ? { text: a, how: 'similar' } : null;
+  return a ? { text: a, how: 'similar', s: best } : null;
 }
 async function qaSave(I, text) {
   text = String(text || '').trim(); if (text.length < 40 || text.length > 2000) return;
   const id = await sha(I.t + '|' + I.s);
-  await redis(['SET', 'biomax:qa:' + I.t + ':' + id, text, 'EX', QA_TTL]);
+  await redis(['SET', 'biomax:qa:' + I.t + ':' + id, text]);
   await redis(['HSET', 'biomax:qai:' + I.t, I.s, I.q]);
-  await redis(['EXPIRE', 'biomax:qai:' + I.t, QA_TTL]);
 }
-const qaResp = (body, hit) => body.stream
-  ? new Response(hit.text, { headers: { 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'no-store', 'x-biomax-provider': 'qa-cache', 'x-biomax-cache': hit.how, ...RT } })
-  : json({ text: hit.text, provider: 'qa-cache', how: hit.how }, 200, { ...RT, 'x-biomax-cache': hit.how });
+/* оқушы «қате» деп белгілей алуы үшін жауаптың базадағы адресі қайтарылады */
+const qaHdr = (tk, sg) => ({ 'x-biomax-qa': encodeURIComponent(tk) + '|' + encodeURIComponent(sg), 'Access-Control-Expose-Headers': 'x-biomax-qa' });
+const qaResp = (body, hit, I) => body.stream
+  ? new Response(hit.text, { headers: { 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'no-store', 'x-biomax-provider': 'qa-cache', 'x-biomax-cache': hit.how, ...qaHdr(I.t, hit.s), ...RT } })
+  : json({ text: hit.text, provider: 'qa-cache', how: hit.how, qa: { tk: I.t, s: hit.s } }, 200, { ...RT, 'x-biomax-cache': hit.how });
 
 /* Ортақ кэш (Upstash): бір тақырыптың схемасы/конспектісі бүкіл сынып үшін бір рет қана жасалады */
-const GEN_TTL = 60 * 24 * 3600;
+/* модульдер де шексіз сақталады */
 async function genKey(msgs) { const b = new TextEncoder().encode(JSON.stringify(msgs)); const h = await crypto.subtle.digest('SHA-256', b); return 'biomax:gen:' + [...new Uint8Array(h)].map(x => x.toString(16).padStart(2, '0')).join('').slice(0, 40); }
 async function redis(cmd) {
   const u = ENV.UPSTASH_REDIS_REST_URL, t = ENV.UPSTASH_REDIS_REST_TOKEN; if (!u || !t) return null;
@@ -188,6 +189,7 @@ export async function POST(req) {
   if (!hasA && !hasG) return json({ error: 'no_key' }, 503);
   let body;
   try { body = await req.json(); } catch { return json({ error: 'bad_json' }, 400); }
+  if (body.report) return qaReport(req, body.report);
   let msgs = (Array.isArray(body.messages) ? body.messages : []).slice(-14).map(m => ({
     role: m.role === 'assistant' ? 'assistant' : 'user',
     content: String(m.content ?? '').slice(0, 6000)
@@ -204,7 +206,7 @@ export async function POST(req) {
   if (body.peek) return json({ miss: true }, 200, RT); /* тек тексеру: ЖИ-ге сұрамаймыз */
   const QI = await qaInfo(body).catch(() => null);
   if (QI) {
-    const hit = await qaFind(QI).catch(() => null); if (hit) return qaResp(body, hit);
+    const hit = await qaFind(QI).catch(() => null); if (hit) return qaResp(body, hit, QI);
     msgs = [{ role: 'user', content: QI.prompt }]; /* базаға түсетін жауап — тек сервер промптымен */
   }
   /* Кэштен табылмады → ЖИ-ге барамыз: тек осы жерде сұрау шегі тексеріледі (кэш тегін) */
@@ -218,7 +220,8 @@ export async function POST(req) {
         transform(c, ctl) { acc += typeof c === 'string' ? c : dec.decode(c, { stream: true }); ctl.enqueue(c); },
         async flush() { try { await qaSave(QI, acc); } catch {} }
       });
-      return new Response(sr.body.pipeThrough(tap), { status: sr.status, headers: sr.headers });
+      const hh = new Headers(sr.headers); for (const [k, v] of Object.entries(qaHdr(QI.t, QI.s))) hh.set(k, v);
+      return new Response(sr.body.pipeThrough(tap), { status: sr.status, headers: hh });
     }
     if (sr) return sr;
   }
@@ -230,9 +233,9 @@ export async function POST(req) {
     if (left < 1500) break;
     try {
       const text = p === 'gemini' ? await askGemini(msgs, !!body.json, left) : await askAnthropic(msgs, !!body.json, left);
-      if (ck && validJson(text)) await redis(['SET', ck, text, 'EX', GEN_TTL]);
+      if (ck && validJson(text)) await redis(['SET', ck, text]);
       if (QI) await qaSave(QI, text).catch(() => {});
-      return json({ text, provider: p }, 200, RT);
+      return json(QI ? { text, provider: p, qa: { tk: QI.t, s: QI.s } } : { text, provider: p }, 200, RT);
     } catch (e) {
       const ee = e.name === 'AbortError' ? { status: 504, message: 'timeout' } : e;
       if (ee.status === 429 || ee.saw429) saw429 = true;
@@ -251,13 +254,17 @@ export async function GET(req) {
     const st = await checkPin(req); if (st !== 'ok') return pinResp(st);
     return json(await qaList(u.searchParams.get('t') || ''));
   }
+  if (u && u.searchParams.get('admin') === 'stats') {
+    const st = await checkPin(req); if (st !== 'ok') return pinResp(st);
+    return json(await dbStats());
+  }
   return json({ runtime: RT['x-biomax-runtime'], budget_s: BUDGET / 1000 }, 200, RT);
 }
 /* ---- Мұғалім: базадағы BioBot жауаптарын көру және қатесін өшіру ---- */
 async function scanKeys(match, max = 400) {
   let cur = '0'; const out = [];
-  for (let i = 0; i < 20 && out.length < max; i++) {
-    const r = await redis(['SCAN', cur, 'MATCH', match, 'COUNT', 200]); if (!Array.isArray(r)) break;
+  for (let i = 0; i < 200 && out.length < max; i++) {
+    const r = await redis(['SCAN', cur, 'MATCH', match, 'COUNT', 500]); if (!Array.isArray(r)) break;
     cur = String(r[0]); out.push(...(r[1] || [])); if (cur === '0') break;
   }
   return out.slice(0, max);
@@ -275,15 +282,61 @@ async function qaList(topic) {
     }
   }
   const vals = items.length ? await redis(['MGET', ...items.map(x => x.ak)]) : [];
-  return { items: items.map((x, i) => ({ topic: x.topic, tk: x.tk, s: x.s, q: x.q, a: (vals || [])[i] || null })).filter(x => x.a) };
+  const fl = await redis(['HGETALL', FLAGS]); const flags = {}; if (Array.isArray(fl)) for (let i = 0; i < fl.length; i += 2) flags[fl[i]] = +fl[i + 1] || 0;
+  return { items: items.map((x, i) => ({ topic: x.topic, tk: x.tk, s: x.s, q: x.q, a: (vals || [])[i] || null, bad: flags[x.tk + '|' + x.s] || 0 })).filter(x => x.a).sort((a, b) => b.bad - a.bad) };
 }
 export async function DELETE(req) {
   if (!originOk(req)) return json({ error: 'forbidden' }, 403);
   const st = await checkPin(req); if (st !== 'ok') return pinResp(st);
   const u = new URL(req.url);
+  if (u.searchParams.get('admin') === 'cleanup') return json(await dbCleanup());
   const tk = String(u.searchParams.get('tk') || '').replace(/[^\w.-]/g, '').slice(0, 60), s = String(u.searchParams.get('s') || '').slice(0, 400);
   if (!tk || !s) return json({ error: 'bad_request' }, 400);
   await redis(['DEL', 'biomax:qa:' + tk + ':' + await sha(tk + '|' + s)]);
   await redis(['HDEL', 'biomax:qai:' + tk, s]);
+  await redis(['HDEL', FLAGS, tk + '|' + s]);
   return json({ ok: true });
+}
+/* ---- Оқушы: «👎 Қате» белгісі (мұғалім тізімінде жоғары шығады) ---- */
+const FLAGS = 'biomax:qaflag';
+async function qaReport(req, r) {
+  if (await rateLimited(req, 'report')) return tooMany();
+  const tk = String(r?.tk || '').replace(/[^\w.-]/g, '').slice(0, 60), s = String(r?.s || '').slice(0, 400);
+  if (!tk || !s) return json({ error: 'bad_request' }, 400);
+  const exists = await redis(['HEXISTS', 'biomax:qai:' + tk, s]);
+  if (!exists) return json({ error: 'not_found' }, 404);
+  await redis(['HINCRBY', FLAGS, tk + '|' + s, 1]);
+  return json({ ok: true });
+}
+/* ---- Мұғалім: база көлемі және тазалау ---- */
+const CAP = 256 * 1024 * 1024; /* Upstash Free: 256 МБ */
+async function sizeOf(keys) {
+  let bytes = 0;
+  for (let i = 0; i < keys.length; i += 200) {
+    const part = keys.slice(i, i + 200);
+    const r = await pipeR(part.map(k => ['STRLEN', k]));
+    if (Array.isArray(r)) r.forEach((x, j) => { bytes += (+x?.result || 0) + part[j].length + 50; });
+  }
+  return bytes;
+}
+async function pipeR(cmds) {
+  const u = ENV.UPSTASH_REDIS_REST_URL, t = ENV.UPSTASH_REDIS_REST_TOKEN; if (!u || !t) return null;
+  try { const r = await timed(u.replace(/\/$/, '') + '/pipeline', { method: 'POST', headers: { Authorization: 'Bearer ' + t, 'Content-Type': 'application/json' }, body: JSON.stringify(cmds) }, 8000); return r.ok ? await r.json() : null; } catch { return null; }
+}
+async function dbStats() {
+  const gen = await scanKeys('biomax:gen:*', 5000), qa = await scanKeys('biomax:qa:*', 20000);
+  const legacy = qa.filter(k => !k.split(':')[2].includes('.'));
+  const qai = await scanKeys('biomax:qai:*', 2000), legacyIdx = qai.filter(k => !k.slice(11).includes('.'));
+  const dbsize = await redis(['DBSIZE']);
+  const bytes = (await sizeOf(gen)) + (await sizeOf(qa));
+  return { modules: gen.length, answers: qa.length - legacy.length, legacy: legacy.length + legacyIdx.length, keys: +dbsize || 0, bytes, cap: CAP, pct: Math.round(1000 * bytes / CAP) / 10 };
+}
+async function dbCleanup() {
+  const qa = await scanKeys('biomax:qa:*', 20000), qai = await scanKeys('biomax:qai:*', 2000), gen = await scanKeys('biomax:gen:*', 5000);
+  const old = [...qa.filter(k => !k.split(':')[2].includes('.')), ...qai.filter(k => !k.slice(11).includes('.'))];
+  for (let i = 0; i < old.length; i += 200) await pipeR(old.slice(i, i + 200).map(k => ['DEL', k]));
+  /* бұрын мерзіммен сақталғандардың мерзімін алып тастаймыз */
+  const keep = [...gen, ...qa.filter(k => !old.includes(k)), ...qai.filter(k => !old.includes(k))];
+  for (let i = 0; i < keep.length; i += 200) await pipeR(keep.slice(i, i + 200).map(k => ['PERSIST', k]));
+  return { removed: old.length, kept: keep.length };
 }

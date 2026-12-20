@@ -43,7 +43,8 @@ export const LIMITS = {
   chat: { uid: 12, ip: 240 },
   stt: { uid: 8, ip: 150 },
   speak: { ip: 600 },
-  code: { ip: 40 }
+  code: { ip: 40 },
+  report: { uid: 10, ip: 120 }
 };
 export async function rateLimited(req, name) {
   const L = LIMITS[name]; if (!L) return false;

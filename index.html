@@ -6,11 +6,18 @@
 <meta http-equiv="Content-Language" content="kk">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>BioMax AI — 7–8 сынып биологиясы</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#064E3B">
+<link rel="icon" type="image/png" sizes="192x192" href="assets/icons/icon-192.png">
+<link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="BioMax AI">
 <meta name="description" content="BioMax AI — 7–8 сынып биологиясын қазақ тілінде ЖИ-тьютор BioBot-пен, ойындармен, виртуалды микроскоп пен 3D модельдермен оқуға арналған платформа.">
 <link rel="preload" href="assets/fonts/inter-cyrillic-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/fonts/onest-cyrillic-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
-<script>window.BM3D_READY=new Promise(function(r,j){window.__bm3dResolve=r;setTimeout(function(){j(new Error('3d timeout'))},20000)});window.BM3D_READY.catch(function(){});</script>
+<script>/* 1-кезең: 3D кітапханасы (three.js) тек «3D Модель» ашылғанда жүктеледі — басқа беттер жылдам ашылады */
+window.loadBM3D=function(){if(window.BM3D)return Promise.resolve(window.BM3D);if(!window.BM3D_READY){window.BM3D_READY=new Promise(function(r,j){window.__bm3dResolve=r;var s=document.createElement('script');s.type='module';s.src='assets/model3d.js';s.onerror=function(){window.BM3D_READY=null;j(new Error('3d load'))};document.head.appendChild(s);setTimeout(function(){j(new Error('3d timeout'))},20000)});window.BM3D_READY.catch(function(){window.BM3D_READY=null})}return window.BM3D_READY};</script>
 <script src="assets/shim.js"></script>
 
 
@@ -39,6 +46,7 @@ input{font:inherit;font-size:16px;color:var(--ink)}
 .lesson .wrap{max-width:none}
 .lesson .band{padding:10px 0 0}.lesson .band h1{font-size:clamp(30px,3vw,44px)}
 .lesson .mods{margin:10px 0}.lesson .tool{min-height:64px;padding:10px 12px}.lesson .tool small{display:none}
+.lesson .tool .ic{grid-row:auto}.lesson .tool b{align-self:center} /* 1-кезең: сабақ режимінде атау иконкамен бір деңгейде, ортада */
 .lesson .split{grid-template-columns:minmax(0,62fr) minmax(0,38fr);padding-bottom:16px}
 .lesson .ws{min-height:var(--ph,600px)}
 .lesson .panel{top:84px}
@@ -589,7 +597,8 @@ body.has-badge .cin{padding-bottom:calc(10px + var(--bb))}
 body.has-badge .fab{bottom:calc(14px + var(--bb) + env(safe-area-inset-bottom,0px))}
 @media(max-width:767px){body.has-badge .cin{padding-bottom:calc(10px + var(--bb) + env(safe-area-inset-bottom,0px))}}
 </style>
-<style id="ds">.msg .bd{white-space:pre-line}
+<style id="ds">.qaflag{display:block;margin:6px 0 0 auto;border:0;background:none;color:var(--mute,#71817B);font:inherit;font-size:12px;cursor:pointer;padding:2px 4px;border-radius:6px}.qaflag:hover{color:var(--ink,#142923);background:rgba(0,0,0,.05)}.qaflag:disabled{cursor:default}
+.msg .bd{white-space:pre-line}
 .msg.book .bd{border-left:3px solid var(--em2,#08765A);padding-left:10px}
 /* =====================================================================
    BioMax AI — Premium дизайн жүйесі (тек визуалды қабат).
@@ -1618,6 +1627,9 @@ function bookAnswer(text){const t=tp();if(!t||t.custom)return null;const K=qkey(
    if(K.toks.every(x=>ws.includes(x))&&ws.length>=K.toks.length+4&&(K.intent!=='#what'||def))sc=.7}
   if(sc>bs){bs=sc;best=u}}
  return best?best.a:null}
+/* 1-кезең: базадағы (бүкіл сыныпқа ортақ) жауапты оқушы «қате» деп белгілей алады — мұғалім тізімінде жоғары шығады */
+function qaFlagBtn(d,q){const b=document.createElement('button');b.type='button';b.className='qaflag';b.textContent='👎 Қате ме?';b.title='Жауапта қате болса, белгіле — мұғалім тексереді';
+ b.onclick=async()=>{b.disabled=true;const ok=await ai.report(q);b.textContent=ok?'✓ Мұғалімге жіберілді':'Жіберу мүмкін болмады'};d.bd.after(b)}
 async function tutor(text){
  if(S.mode!=='tutor'){S.mode='tutor';$('mExam').setAttribute('aria-pressed','false');$('mTutor').setAttribute('aria-pressed','true')}
  const more=/(толығырақ|түсінбедім|тереңірек|кеңірек)/i.test(text);
@@ -1629,8 +1641,9 @@ async function tutor(text){
  hist.push({role:'user',content:text});
  const msgs=hist.map((m,i)=>i===0?{role:'user',content:'Сен — BioBot, BioMax AI платформасының мейірімді робот-зертханашы көмекшісісің. '+SYS()+'\nМессенджердегідей жауап бер: тек 2–3 қысқа, түсінікті сөйлем, ұзақ абзац пен тізім жазба. Негізгі терминдерді **қалың** етіп белгіле (екі жұлдызшамен), 1–2 орынды эмодзи қос, қажет болса өмірден қысқа мысал келтір. Үй тапсырмасын толық орындап берме. Сәлемдеспе — жауапты «Сәлем» сөзімен бастама, бірден мәселеге көш.\n\nОқушы: '+m.content}:m);
  const t=typing();mood('think');let d=null;
- try{const r=await ai(msgs,{...MODEL,cache:false,qa:more?undefined:{t:S.topic,q:isExplain(text)?'Осы тақырыпты қысқа түсіндірші':text,n:tp().name,g:tp().g||S.grade,c:tp().code||'',b:tp().brief||''},onText:({text})=>{if(!d){t.remove();mood('talk');d=msg('','bot')}rich(d.bd,text);$('log').scrollTop=1e9}});
-  if(!d){t.remove();d=msg('','bot')}rich(d.bd,r.text);voice(r.text);hist.push({role:'assistant',content:r.text});mood('happy',1800);addXP(2);mark('zerek',5);quick([['Түсінікті ✅',()=>answer('Түсінікті, рахмет!')],['Мысал келтірші 💡',()=>answer('Өмірден тағы бір мысал келтірші')],['Емтихан бастау 📝',()=>chipExam()]])}
+ let qaRef=null;
+ try{const r=await ai(msgs,{...MODEL,cache:false,qa:more?undefined:{t:S.topic,q:isExplain(text)?'Осы тақырыпты қысқа түсіндірші':text,n:tp().name,g:tp().g||S.grade,c:tp().code||'',b:tp().brief||''},onQa:q=>{qaRef=q},onText:({text})=>{if(!d){t.remove();mood('talk');d=msg('','bot')}rich(d.bd,text);$('log').scrollTop=1e9}});
+  if(!d){t.remove();d=msg('','bot')}rich(d.bd,r.text);if(qaRef&&ai.report)qaFlagBtn(d,qaRef);voice(r.text);hist.push({role:'assistant',content:r.text});mood('happy',1800);addXP(2);mark('zerek',5);quick([['Түсінікті ✅',()=>answer('Түсінікті, рахмет!')],['Мысал келтірші 💡',()=>answer('Өмірден тағы бір мысал келтірші')],['Емтихан бастау 📝',()=>chipExam()]])}
  catch(e){t.remove();hist.pop();say(e&&e.code==='rate_limited'?'Сәл күте тұр, сұрақ тым көп болды.':'Қазір жауап бере алмадым. Қайта көр.','oops')}
 }
 
@@ -1728,7 +1741,7 @@ const W={
   if(t.reels&&!S.gen[S.topic+'|reels'])playReel(t.reels);else reelsAI(false)},
  model3d(){setHead('🧊 3D Модель','Модельді тышқанмен не саусақпен айналдыр, үлкейт; бөлігін бас — анықтамасы шығады',[]);
   $('wsBody').innerHTML='<div class="m3"><div class="m3ctl"><label class="sel"><span>Модель</span><select id="m3sel">'+M3_LIST.map(([k,n])=>`<option value="${k}">${n}</option>`).join('')+'</select></label><button type="button" id="m3rot" aria-pressed="true">⟳ 360° айналу</button><button type="button" id="m3reset">Бастапқы көрініс</button></div><div class="m3grid"><div class="m3view" id="m3view"><div class="empty">3D модель жүктелуде…</div></div><div class="part" id="m3info"><h3>Бөлікті таңда</h3><p class="note">Модельдегі кез келген бөлікті бас — анықтамасы осында шығады.</p></div></div></div>';
-  const go=key=>{(window.BM3D?Promise.resolve(window.BM3D):window.BM3D_READY).then(M=>{if(S.tool!=='model3d')return;M.mount($('m3view'),key,(name,text)=>{hush();$('m3info').innerHTML='<h3></h3><p></p>';$('m3info').querySelector('h3').textContent=name;$('m3info').querySelector('p').textContent=text;mark('scheme',5)})}).catch(()=>{if($('m3view'))$('m3view').innerHTML='<div class="empty">3D кітапханасы жүктелмеді. Интернет байланысын тексеріп, бетті қайта ашыңыз.</div>'})};
+  const go=key=>{window.loadBM3D().then(M=>{if(S.tool!=='model3d')return;M.mount($('m3view'),key,(name,text)=>{hush();$('m3info').innerHTML='<h3></h3><p></p>';$('m3info').querySelector('h3').textContent=name;$('m3info').querySelector('p').textContent=text;mark('scheme',5)})}).catch(()=>{if($('m3view'))$('m3view').innerHTML='<div class="empty">3D кітапханасы жүктелмеді. Интернет байланысын тексеріп, бетті қайта ашыңыз.</div>'})};
   const k=model3dFor(tp());$('m3sel').value=k;go(k);
   $('m3sel').onchange=()=>{hush();$('m3info').innerHTML='<h3>Бөлікті таңда</h3><p class="note">Модельдегі кез келген бөлікті бас — анықтамасы осында шығады.</p>';go($('m3sel').value)};
   $('m3rot').onclick=()=>{const on=$('m3rot').getAttribute('aria-pressed')!=='true';$('m3rot').setAttribute('aria-pressed',on);window.BM3D&&window.BM3D.setRotate(on)};
@@ -2217,7 +2230,7 @@ async function jwrite(rec){await Promise.race([dbP,new Promise(r=>setTimeout(r,8
  try{await jdb.doc('journal/'+juid).set(rec);$('syncSt').textContent='✓ Журналға жазылды · '+new Date().toLocaleTimeString('kk-KZ',{hour:'2-digit',minute:'2-digit'})}
  catch(e){$('syncSt').textContent='⚠ Журналға жазу мүмкін болмады'}
  jBusy=false;if(jPend){const p=jPend;jPend=null;jwrite(p)}}
-function jsync(status,now){if(!PROF||PROF.teacher)return;store.set('jstate',J);const rec=jrec(status);store.set('jlast',rec);clearTimeout(jT);jT=setTimeout(()=>jwrite(rec),now?0:1500)}
+function jsync(status,now){if(!PROF||PROF.teacher)return;store.set('jstate',J);const rec=jrec(status);store.set('jlast',rec);clearTimeout(jT);jT=setTimeout(()=>jwrite(rec),now?0:8000)} /* 1-кезең: журнал 8 с сайын бір рет жазылады (Redis үнемдеу); бет жабылғанда/емтиханнан кейін бірден */
 function jgame(n){J.game=(J.game||0)+n;if(window.BioProgress)try{BioProgress.on('game',{topic:S.topic,n})}catch(e){};jsync()}
 function jexam(txt){J.exam=txt;jsync('done',true)}
 setInterval(()=>{if(!document.hidden)jsync()},60000);
@@ -2316,7 +2329,7 @@ requestAnimationFrame(fit);document.fonts?.ready?.then(fit);
 </script>
 <script src="assets/progress.js" defer></script>
 <script src="assets/feedback.js" defer></script>
-<script type="module" src="assets/model3d.js"></script>
+
 <script>
 /* Бейімделгіш header: орын жетпесе атауларды жасырамыз (кез келген өлшем мен масштабта) */
 (function(){const top=document.querySelector('.top'),bar=top&&top.querySelector('.bar1');if(!bar)return;document.documentElement.classList.add('hfit');
@@ -2335,5 +2348,7 @@ requestAnimationFrame(fit);document.fonts?.ready?.then(fit);
  new MutationObserver(q).observe(top,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:['hidden','aria-pressed']});
 })();
 </script>
+<script>/* 1-кезең: PWA — телефонға қосымша ретінде орнату және желісіз ашу */
+if('serviceWorker' in navigator&&window.isSecureContext&&!/^(localhost|127\.)/.test(location.hostname))addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));</script>
 </body>
 </html>

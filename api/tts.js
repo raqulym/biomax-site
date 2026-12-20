@@ -9,7 +9,7 @@ const EDGE = !!globalThis.Netlify?.env && !globalThis.process?.versions?.node;
    қайтарылады. Netlify-Vary: query=text әр мәтінді бөлек сақтатады. */
 const VERCEL = !!globalThis.process?.env?.VERCEL;
 const CF = globalThis.navigator?.userAgent === 'Cloudflare-Workers';
-const CACHE = { 'x-biomax-runtime': EDGE ? 'edge' : VERCEL ? 'vercel' : CF ? 'cloudflare' : 'function', 'Cache-Control': 'public, max-age=86400', 'Netlify-CDN-Cache-Control': 'public, s-maxage=604800', 'Vercel-CDN-Cache-Control': 'public, s-maxage=604800', 'Netlify-Vary': 'query=text|v', 'Vary': 'Accept-Encoding' };
+const CACHE = { 'x-biomax-runtime': EDGE ? 'edge' : VERCEL ? 'vercel' : CF ? 'cloudflare' : 'function', 'Cache-Control': 'public, max-age=604800', 'Netlify-CDN-Cache-Control': 'public, s-maxage=31536000', 'Vercel-CDN-Cache-Control': 'public, s-maxage=31536000, immutable', 'Netlify-Vary': 'query=text|v', 'Vary': 'Accept-Encoding' };
 
 function wav(pcm, rate = 24000) {
   const h = new ArrayBuffer(44), v = new DataView(h), w = (o, s) => { for (let i = 0; i < s.length; i++) v.setUint8(o + i, s.charCodeAt(i)); };

@@ -60,7 +60,7 @@
         if (attempt < 1 && r.status !== 403 && r.status !== 400) return new Promise(function (ok) { setTimeout(ok, r.status === 429 ? 3500 : 1200); }).then(function () { return chat(messages, opts, json, attempt + 1); }).then(function (t) { return { text: t }; });
         throw { code: r.status === 429 ? 'rate_limited' : 'unavailable' };
       });
-    }).then(function (d) { return d.text || ''; });
+    }).then(function (d) { if (d && d.qa && opts.onQa) try { opts.onQa(d.qa); } catch (e) {} return d.text || ''; });
   }
   function parseJSON(t) {
     var a = t.indexOf('{'), b = t.lastIndexOf('}');
@@ -75,6 +75,7 @@
     }).then(function (r) {
       var ct = r.headers.get('content-type') || '';
       if (!r.ok || ct.indexOf('text/plain') < 0 || !r.body) return null; /* ағын жоқ — кәдімгі жол */
+      var qh = r.headers.get('x-biomax-qa'); if (qh && opts.onQa) try { var qp = qh.split('|'); opts.onQa({ tk: decodeURIComponent(qp[0]), s: decodeURIComponent(qp[1] || '') }); } catch (e) {}
       var rd = r.body.getReader(), dec = new TextDecoder(), text = '';
       function pump() {
         return rd.read().then(function (x) {
@@ -100,6 +101,8 @@
     });
   };
   sample.json = function (input, opts) { return chat(toMsgs(input), opts, true).then(parseJSON).then(noGreetObj); };
+  /* оқушы базадағы жауапты «қате» деп белгілейді */
+  sample.report = function (qa) { return fetch(API + '/chat', { method: 'POST', headers: JH, body: JSON.stringify({ report: qa }) }).then(function (r) { return r.ok; }).catch(function () { return false; }); };
   sample.limits = function () { return Promise.resolve({ images: false, webSearch: false }); };
 
   /* ---- Микрофон: Web Speech API (kk-KZ) ---- */

@@ -4,20 +4,25 @@ const ROOT = new URL('..', import.meta.url).pathname;
 process.env.GEMINI_API_KEY = 'k'; process.env.AI_PROVIDER = 'gemini'; process.env.TEACHER_PIN = '2468';
 process.env.UPSTASH_REDIS_REST_URL = 'https://r.up'; process.env.UPSTASH_REDIS_REST_TOKEN = 't'; process.env.CLASS_CODES = 'BIO7';
 process.env.ALLOWED_ORIGIN = 'https://site.test';
-const db = {}, hs = {}; let geminiCalls = 0, lastPrompt = '';
+const db = {}, hs = {}, ttl = {}; let geminiCalls = 0, lastPrompt = '';
 const R = c => {
   const [cmd, k, ...a] = c;
   switch (cmd) {
     case 'GET': return db[k] ?? null;
-    case 'SET': db[k] = a[0]; return 'OK';
-    case 'DEL': delete db[k]; return 1;
+    case 'SET': db[k] = a[0]; if (a.includes('EX')) ttl[k] = 1; else delete ttl[k]; return 'OK';
+    case 'PERSIST': delete ttl[k]; return 1;
+    case 'STRLEN': return String(db[k] ?? '').length;
+    case 'DBSIZE': return Object.keys(db).length + Object.keys(hs).length;
+    case 'HEXISTS': return hs[k] && a[0] in hs[k] ? 1 : 0;
+    case 'HINCRBY': (hs[k] ??= {})[a[0]] = String((+(hs[k][a[0]] || 0)) + +a[1]); return +hs[k][a[0]];
+    case 'DEL': delete db[k]; delete hs[k]; return 1;
     case 'INCR': db[k] = String((+db[k] || 0) + 1); return +db[k];
     case 'EXPIRE': return 1;
     case 'HSET': (hs[k] ??= {})[a[0]] = a[1]; return 1;
     case 'HDEL': if (hs[k]) delete hs[k][a[0]]; return 1;
     case 'HGETALL': return Object.entries(hs[k] || {}).flat();
     case 'MGET': return [k, ...a].map(x => db[x] ?? null);
-    case 'SCAN': { const m = new RegExp('^' + a[1].replace(/[.]/g, '\\.').replace(/\*/g, '.*') + '$'); return ['0', Object.keys(hs).filter(x => m.test(x))]; }
+    case 'SCAN': { const m = new RegExp('^' + a[1].replace(/[.]/g, '\\.').replace(/\*/g, '.*') + '$'); return ['0', [...Object.keys(hs), ...Object.keys(db)].filter(x => m.test(x))]; }
     default: return null;
   }
 };
@@ -79,5 +84,21 @@ r = await post({ messages: [{ role: 'user', content: 'x' }], qa: { ...topic, q: 
 ok(geminiCalls === g0 + 1, 'өшірілген жауаптың орнына жаңасы жасалады');
 r = await chat.GET(new Request('https://site.test/api/chat?qa=list', { headers: { 'x-biomax-pin': 'bad', 'x-forwarded-for': '10.0.0.12' } }));
 ok(r.status === 401, 'PIN-сіз тізім ашылмайды');
+
+/* 7. 1-кезең: шексіз сақтау, «қате» белгісі, көлем, тазалау */
+ok(Object.keys(db).filter(k => k.startsWith('biomax:qa:')).every(k => !ttl[k]), 'жауаптар мерзімсіз сақталады');
+r = await post({ messages: [{ role: 'user', content: 'x' }], qa: { ...topic, q: 'Хлорофилл қайда орналасқан?' } }, { 'x-biomax-uid': 'r1' });
+d = await r.json();
+ok(d.qa && d.qa.tk && d.qa.s, 'жауаппен бірге оның базадағы адресі қайтады');
+r = await post({ report: d.qa }, { 'x-biomax-uid': 'r1' }); ok(r.status === 200, 'оқушы жауапты «қате» деп белгілей алады');
+r = await post({ report: { tk: d.qa.tk, s: 'жоқ сұрақ' } }, { 'x-biomax-uid': 'r1' }); ok(r.status === 404, 'жоқ жауапқа белгі қойылмайды');
+const L2 = await (await chat.GET(new Request('https://site.test/api/chat?qa=list', { headers: { 'x-biomax-pin': '2468', 'x-forwarded-for': '10.0.0.11' } }))).json();
+ok(L2.items[0].bad === 1 && /Хлорофилл/.test(L2.items[0].q), 'белгіленген жауап мұғалім тізімінің басында');
+db['biomax:qa:b7_5:oldhash'] = 'ескі жауап'; hs['biomax:qai:b7_5'] = { '#what|old': 'ескі' };
+const S = await (await chat.GET(new Request('https://site.test/api/chat?admin=stats', { headers: { 'x-biomax-pin': '2468', 'x-forwarded-for': '10.0.0.11' } }))).json();
+ok(S.answers >= 2 && S.legacy === 2 && S.bytes > 0 && S.cap === 268435456, 'көлем: ' + JSON.stringify(S));
+const C = await (await chat.DELETE(new Request('https://site.test/api/chat?admin=cleanup', { method: 'DELETE', headers: { origin: 'https://site.test', 'x-biomax-pin': '2468', 'x-forwarded-for': '10.0.0.11' } }))).json();
+ok(C.removed === 2 && !db['biomax:qa:b7_5:oldhash'] && !hs['biomax:qai:b7_5'], 'тазалау ескі жазбаларды ғана өшіреді: ' + JSON.stringify(C));
+ok(Object.keys(db).some(k => k.startsWith('biomax:qa:b7_5.')), 'жаңа жауаптар орнында қалады');
 console.log(fail ? `\n${fail} тест сәтсіз` : '\nБарлық қауіпсіздік тесттері өтті');
 process.exit(fail ? 1 : 0);

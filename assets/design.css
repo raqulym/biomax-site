@@ -1,3 +1,4 @@
+.qaflag{display:block;margin:6px 0 0 auto;border:0;background:none;color:var(--mute,#71817B);font:inherit;font-size:12px;cursor:pointer;padding:2px 4px;border-radius:6px}.qaflag:hover{color:var(--ink,#142923);background:rgba(0,0,0,.05)}.qaflag:disabled{cursor:default}
 .msg .bd{white-space:pre-line}
 .msg.book .bd{border-left:3px solid var(--em2,#08765A);padding-left:10px}
 /* =====================================================================
