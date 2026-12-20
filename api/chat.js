@@ -184,6 +184,7 @@ async function geminiStream(msgs, ms, again = true) {
 }
 
 export async function POST(req) {
+  const T0 = Date.now();
   if (!originOk(req)) return json({ error: 'forbidden' }, 403);
   const hasA = !!ENV.ANTHROPIC_API_KEY, hasG = !!ENV.GEMINI_API_KEY;
   if (!hasA && !hasG) return json({ error: 'no_key' }, 503);
@@ -211,8 +212,10 @@ export async function POST(req) {
   }
   /* Кэштен табылмады → ЖИ-ге барамыз: тек осы жерде сұрау шегі тексеріледі (кэш тегін) */
   if (await rateLimited(req, 'chat')) return tooMany();
+  /* BioBot чаты: оқушы 35 с күтпеуі үшін шек 16 с; модульдер (JSON) — толық шек */
+  const B = body.json ? BUDGET : Math.min(BUDGET, 16000);
   if (body.stream && !body.json && hasG && (pref === 'gemini' || !hasA)) {
-    const sr = await geminiStream(msgs, BUDGET);
+    const sr = await geminiStream(msgs, B);
     if (sr && QI && sr.body) {
       /* ағынды өткізе отырып жинаймыз, соңында базаға сақтаймыз */
       const dec = new TextDecoder(); let acc = '';
@@ -226,7 +229,7 @@ export async function POST(req) {
     if (sr) return sr;
   }
   const order = (pref === 'gemini' ? ['gemini', 'anthropic'] : ['anthropic', 'gemini']).filter(p => (p === 'gemini' ? hasG : hasA && Date.now() > ANTH_DEAD));
-  const end = Date.now() + BUDGET;
+  const end = T0 + B;
   let err, saw429 = false;
   for (const p of order) {
     const left = end - Date.now();

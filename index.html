@@ -1641,10 +1641,11 @@ async function tutor(text){
  hist.push({role:'user',content:text});
  const msgs=hist.map((m,i)=>i===0?{role:'user',content:'Сен — BioBot, BioMax AI платформасының мейірімді робот-зертханашы көмекшісісің. '+SYS()+'\nМессенджердегідей жауап бер: тек 2–3 қысқа, түсінікті сөйлем, ұзақ абзац пен тізім жазба. Негізгі терминдерді **қалың** етіп белгіле (екі жұлдызшамен), 1–2 орынды эмодзи қос, қажет болса өмірден қысқа мысал келтір. Үй тапсырмасын толық орындап берме. Сәлемдеспе — жауапты «Сәлем» сөзімен бастама, бірден мәселеге көш.\n\nОқушы: '+m.content}:m);
  const t=typing();mood('think');let d=null;
- let qaRef=null;
+ let qaRef=null;const slowT=setTimeout(()=>{if(!d)$('status').textContent='Google баяу жауап беріп тұр, күте тұр…'},7000);
  try{const r=await ai(msgs,{...MODEL,cache:false,qa:more?undefined:{t:S.topic,q:isExplain(text)?'Осы тақырыпты қысқа түсіндірші':text,n:tp().name,g:tp().g||S.grade,c:tp().code||'',b:tp().brief||''},onQa:q=>{qaRef=q},onText:({text})=>{if(!d){t.remove();mood('talk');d=msg('','bot')}rich(d.bd,text);$('log').scrollTop=1e9}});
+  clearTimeout(slowT);$('status').textContent='онлайн · ЖИ арқылы ойлайды';
   if(!d){t.remove();d=msg('','bot')}rich(d.bd,r.text);if(qaRef&&ai.report)qaFlagBtn(d,qaRef);voice(r.text);hist.push({role:'assistant',content:r.text});mood('happy',1800);addXP(2);mark('zerek',5);quick([['Түсінікті ✅',()=>answer('Түсінікті, рахмет!')],['Мысал келтірші 💡',()=>answer('Өмірден тағы бір мысал келтірші')],['Емтихан бастау 📝',()=>chipExam()]])}
- catch(e){t.remove();hist.pop();say(e&&e.code==='rate_limited'?'Сәл күте тұр, сұрақ тым көп болды.':'Қазір жауап бере алмадым. Қайта көр.','oops')}
+ catch(e){clearTimeout(slowT);$('status').textContent='онлайн · ЖИ арқылы ойлайды';t.remove();hist.pop();say(e&&e.code==='rate_limited'?'Сәл күте тұр, сұрақ тым көп болды.':'Қазір жауап бере алмадым. Қайта көр.','oops')}
 }
 
 /* ---------- Schemes ---------- */
@@ -1958,7 +1959,9 @@ const ttsURL=p=>(window.BIOMAX_API_BASE||'/api')+'/speak?v=2&text='+encodeURICom
 /* бұлттық дауыс квотасы бітсе (429) — 5 минут сұрамай, бірден құрылғы дауысына көшеміз */
 var TTS_COOL=0;
 async function ttsBlob(p,gen){for(let i=0;i<2;i++){if(gen!==AGEN||Date.now()<TTS_COOL)return null;try{const ac=new AbortController(),to=setTimeout(()=>ac.abort(),i?15000:20000);const r=await fetch(ttsURL(p),{signal:ac.signal}).finally(()=>clearTimeout(to));if(r.status===429){TTS_COOL=Date.now()+300000;console.warn('[BioBot] бұлттық дауыс квотасы бітті — құрылғы дауысы');return null}if(r.ok){const b=await r.blob();if(b.size>200)return URL.createObjectURL(b)}}catch(e){}if(i===0)await new Promise(r=>setTimeout(r,700))}return null}
-function cloudChunks(t){const all=chunks(t,140),out=[];all.forEach((c,i)=>{if(i===0&&c.length>90){const m=c.slice(0,90).match(/^(.{30,}[,;:—–])\s/);if(m){out.push(m[1]);out.push(c.slice(m[1].length).trim());return}}out.push(c)});return out.filter(Boolean)}
+/* Бұрын әр сөйлем бөлек сұрау еді (жауапқа 3–4 сұрау) — тегін TTS квотасы тез бітіп, дауыс ортасынан үзілетін.
+   Енді жауап тұтас (≤380 таңба) бір сұраумен жасалады: квота 3–4 есе ұзаққа жетеді. */
+function cloudChunks(t){const out=[];let cur='';chunks(t,380).forEach(s=>{if(cur&&(cur+' '+s).length>380){out.push(cur);cur=s}else cur=cur?cur+' '+s:s});if(cur)out.push(cur);return out}
 function stopAudio(){if(!AEL)return;AGEN++;AQ=[];APLAY=false;try{clearBars()}catch(e){}try{AEL.pause();AEL.removeAttribute('src');AEL.load()}catch(e){}}
 function pump(gen){if(gen!==AGEN||APLAY)return;const it=AQ[0];if(!it){clearBars();mood('idle');lbState('idle');return}
  if(!it.url){lbState('load');if(!it.p)load(it,gen);it.p.then(()=>pump(gen));AQ.slice(1,3).forEach(x=>{if(!x.p)load(x,gen)});return}
@@ -1967,7 +1970,9 @@ function pump(gen){if(gen!==AGEN||APLAY)return;const it=AQ[0];if(!it){clearBars(
  const pr=AEL.play();if(pr&&pr.catch)pr.catch(e=>{APLAY=false;if(e&&e.name==='NotAllowedError'){AQ=[];mood('idle');lbState('idle');hintListen()}else pump(gen)});
  mood('talk');lbState('play');if(attachAnalyser())eqLoop();AQ.slice(0,3).forEach(x=>{if(!x.p)load(x,gen)})}
 /* бұлттық бөлік жүктелмесе — сол бөлікті құрылғының өз қазақ дауысымен айтамыз (үнсіз қалғаннан жақсы) */
-function fallbackSys(text,gen){const ss=window.speechSynthesis,v=ss&&pickVoice();if(!v)return false;APLAY=true;const u=new SpeechSynthesisUtterance(text);u.voice=v;u.lang=v.lang||'kk-KZ';u.pitch=BB_VOICE.pitch;u.rate=BB_VOICE.rate;
+/* Бұлттық дауыс квотасы бітіп, құрылғыда қазақ дауысы жоқ болса — үнсіз қалмай, оқушыға бір рет түсіндіреміз */
+let noVoiceShown=false;function noVoiceNote(){if(noVoiceShown)return;noVoiceShown=true;try{const d=msg('','bot');d.classList.add('sysnote');d.bd.textContent='🔇 Бүгінгі бұлттық дауыс квотасы таусылды, ал бұл браузерде қазақ дауысы жоқ. Жауаптар жазбаша келе береді. Дауыс керек болса — Microsoft Edge браузерінде ашыңыз немесе кейінірек қайталаңыз.';$('log').scrollTop=1e9}catch(e){}}
+function fallbackSys(text,gen){const ss=window.speechSynthesis,v=ss&&pickVoice();if(!v){if(Date.now()<TTS_COOL)noVoiceNote();return false}APLAY=true;const u=new SpeechSynthesisUtterance(text);u.voice=v;u.lang=v.lang||'kk-KZ';u.pitch=BB_VOICE.pitch;u.rate=BB_VOICE.rate;
  u.onboundary=()=>eqPulse();u.onend=u.onerror=()=>{APLAY=false;pump(gen)};mood('talk');lbState('play');ss.speak(u);return true}
 function load(it,gen){it.p=ttsBlob(it.text,gen).then(u=>{it.url=u||'fail'})}
 function cloudSpeak(text,now){if(!CLOUD)return false;const parts=cloudChunks(text);if(!parts.length)return true;
