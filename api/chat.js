@@ -144,7 +144,10 @@ async function askGemini(msgs, wantJson, ms) {
 }
 
 /* Ағынды жауап (SSE → жай мәтін): алғашқы сөздер ~0,5 с ішінде экранға шығады. Сәтсіз болса — null (кәдімгі жолға көшеміз). */
-async function geminiStream(msgs, ms, again = true) {
+/* ms — тек БІРІНШІ жауапқа дейінгі шек. Жауап басталса, толық жазылғанша күтеміз (45 с қауіпсіздік шегі).
+   Жауап толық бітпесе (STOP белгісі жоқ) — ағын қатемен жабылады: браузер кәдімгі жолмен қайта сұрайды,
+   ал жартылай жауап ешқашан базаға сақталмайды. onEnd(толық_ба, мәтін). */
+async function geminiStream(msgs, ms, again = true, onEnd) {
   const t0 = Date.now();
   const model = ENV.GEMINI_MODEL || 'gemini-flash-lite-latest';
   const gen = { maxOutputTokens: 1200, temperature: 0.7 };
@@ -159,10 +162,11 @@ async function geminiStream(msgs, ms, again = true) {
     const d = await r.text().catch(() => '');
     if (r.status === 400 && /thinking/i.test(d)) NO_THINK.add(model);
     clearTimeout(t); console.error('[chat stream]', r.status, d.slice(0, 200));
-    if (again && BUSY.includes(r.status) && ms - (Date.now() - t0) > 8000) { await sleep(1000); return geminiStream(msgs, ms - (Date.now() - t0) - 1000, false); }
+    if (again && BUSY.includes(r.status) && ms - (Date.now() - t0) > 8000) { await sleep(1000); return geminiStream(msgs, ms - (Date.now() - t0) - 1000, false, onEnd); }
     return null;
   }
-  const dec = new TextDecoder(), enc = new TextEncoder(); let buf = '';
+  clearTimeout(t); const cap = setTimeout(() => c.abort(), 45000);
+  const dec = new TextDecoder(), enc = new TextEncoder(); let buf = '', all = '', fin = '';
   const out = new ReadableStream({
     async start(ctrl) {
       const rd = r.body.getReader();
@@ -174,10 +178,15 @@ async function geminiStream(msgs, ms, again = true) {
           while ((i = buf.indexOf('\n')) >= 0) {
             const line = buf.slice(0, i).trim(); buf = buf.slice(i + 1);
             if (!line.startsWith('data:')) continue;
-            try { const j = JSON.parse(line.slice(5)); const txt = (j.candidates?.[0]?.content?.parts || []).filter(p => !p.thought).map(p => p.text || '').join(''); if (txt) ctrl.enqueue(enc.encode(txt)); } catch {}
+            try { const j = JSON.parse(line.slice(5)); const cd = j.candidates?.[0]; if (cd?.finishReason) fin = cd.finishReason; const txt = (cd?.content?.parts || []).filter(p => !p.thought).map(p => p.text || '').join(''); if (txt) { all += txt; ctrl.enqueue(enc.encode(txt)); } } catch {}
           }
         }
-      } catch {} finally { clearTimeout(t); ctrl.close(); }
+      } catch {} finally {
+        clearTimeout(cap);
+        const complete = fin === 'STOP' && all.trim().length > 0;
+        try { if (onEnd) await onEnd(complete, all); } catch {}
+        if (complete) ctrl.close(); else { console.error('[chat stream] толық емес:', fin || 'үзілді', all.length); ctrl.error(new Error('incomplete')); }
+      }
     }
   });
   return new Response(out, { headers: { 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'no-store', 'x-biomax-provider': 'gemini', ...RT } });
@@ -215,17 +224,9 @@ export async function POST(req) {
   /* BioBot чаты: оқушы 35 с күтпеуі үшін шек 16 с; модульдер (JSON) — толық шек */
   const B = body.json ? BUDGET : Math.min(BUDGET, 16000);
   if (body.stream && !body.json && hasG && (pref === 'gemini' || !hasA)) {
-    const sr = await geminiStream(msgs, B);
-    if (sr && QI && sr.body) {
-      /* ағынды өткізе отырып жинаймыз, соңында базаға сақтаймыз */
-      const dec = new TextDecoder(); let acc = '';
-      const tap = new TransformStream({
-        transform(c, ctl) { acc += typeof c === 'string' ? c : dec.decode(c, { stream: true }); ctl.enqueue(c); },
-        async flush() { try { await qaSave(QI, acc); } catch {} }
-      });
-      const hh = new Headers(sr.headers); for (const [k, v] of Object.entries(qaHdr(QI.t, QI.s))) hh.set(k, v);
-      return new Response(sr.body.pipeThrough(tap), { status: sr.status, headers: hh });
-    }
+    /* толық біткен жауап қана базаға сақталады */
+    const sr = await geminiStream(msgs, B, true, QI ? async (complete, text) => { if (complete) await qaSave(QI, text); } : null);
+    if (sr && QI) { const hh = new Headers(sr.headers); for (const [k, v] of Object.entries(qaHdr(QI.t, QI.s))) hh.set(k, v); return new Response(sr.body, { status: sr.status, headers: hh }); }
     if (sr) return sr;
   }
   const order = (pref === 'gemini' ? ['gemini', 'anthropic'] : ['anthropic', 'gemini']).filter(p => (p === 'gemini' ? hasG : hasA && Date.now() > ANTH_DEAD));
